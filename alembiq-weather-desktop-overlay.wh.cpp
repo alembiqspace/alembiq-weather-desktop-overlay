@@ -2,7 +2,7 @@
 // @id              alembiq-weather-desktop-overlay
 // @name            Desktop Weather & Particles Overlay
 // @description     Atmospheric effects and live weather forecast visualization for the Windows desktop (Direct2D overlay)
-// @version         3.2.9
+// @version         3.5
 // @author          alembiq
 // @github          https://github.com/alembiqspace
 // @include         windhawk.exe
@@ -11,29 +11,33 @@
 
 // ==WindhawkModReadme==
 /*
-A lightweight **Direct2D** weather and atmosphere overlay for the Windows desktop. It brings live weather precipitation (`auto`, `drizzle`, `rain`, `downpour`, `sleet`, `snow`, `blizzard`, `hail`), procedural multi-lobe clouds in `high` mode, a top-edge cloud-cover band that breathes in and out without wind drift, an optional ambient sky phase tint across night, blue hour, sunrise/sunset, and golden hour, a UV-reactive sun with smooth dynamic gradient cone rays in `high` mode, a real-phase moon with surface shading, parallel sun/moon sky presence with dawn/dusk horizon glow, solar/lunar/astronomical/space sources (SunriseSunset.io, NASA NeoWs, NASA DONKI, Open-Meteo, Yr.no, 7Timer! and more), particle & edge-based atmospheric effects, window collision physics and a draggable temperature button with an interactive visual-card HUD (`Meteo` / `Astro`, `Now` / `Hours` / `Days`).
+A lightweight **Direct2D** weather, astronomy and atmosphere overlay for the Windows desktop. It drives live weather conditions (temperature, pressure, humidity, precipitation, clouds, air quality, pollen, etc.) and astronomy events (sun/moon movement, lunar phase, stars and constellations on the sky) with distinct atmospheric effects from real-time space-weather forecasts, paired with an interactive visual-card HUD.
 
 ### Preview
-![Desktop Weather & Particles Overlay preview](https://raw.githubusercontent.com/alembiqspace/alembiq-weather-desktop-overlay/main/preview.gif)
+![Desktop Overlay Panel preview](https://raw.githubusercontent.com/alembiqspace/alembiq-weather-desktop-overlay/main/preview.gif)
+![Desktop Overlay Effects preview](https://raw.githubusercontent.com/alembiqspace/alembiq-weather-desktop-overlay/main/preview-effects.gif)
+
+### How it differs from similar mods
+Unlike [Taskbar Weather](https://windhawk.net/mods/taskbar-weather), [Desktop Clock & Weather](https://windhawk.net/mods/desktop-clock-weather) and [Desktop Live Overlay](https://windhawk.net/mods/desktop-live-overlay) blends weather and astrophysical data from over a dozen sources with algorithms to help plan daily activities, sports, fishing, sightseeing, stargazing, and more. Unlike [Desktop Weather (desktop-snowfall)](https://windhawk.net/mods/desktop-snowfall) this mod combines a **live forecast-driven multi-layer atmosphere engine** (precipitation with wind-reactive fall angles and window collision, procedural clouds, UV-reactive sun, real-phase moon, fog, dust, smog, aurora, frost/heat, AQI, pollen) with an **interactive 3-tab visual HUD** (`Meteo`, `Astro` with visible constellations, and `Actio` with health/sport/clothing indices) in a single tool mod. However, current mod does not provide particles like petals and leaves focusing on real atmpspheric events with **auto-sync with a forecast**.
 
 ### Features
-- **Two-Window Desktop Model:** The full-screen weather/atmosphere overlay stays 100% click-through and placed below desktop icons according to `layerAttachMode`. The draggable temperature button and HUD panel live in a separate compact window on the desktop (above desktop icons, below normal app windows).
-- **Operating Modes (`[System]`):** `full_screen_button` (desktop overlay + HUD window), `full_screen_only` (overlay without HUD), or `button_only` (HUD window only, no full-screen overlay created).
-- **Adaptive Frame Rate & Performance (`low`, `medium`, `high`, `custom`):** Uses `targetFps` (30/60) only for falling precipitation, lightning, open HUD, dragging, or hover transitions; ~18 FPS for animated `medium`/`high` sun rays; ~3 FPS (300 ms) for slow/static layers.
-- **DPI-Aware Scaling & Insets (`[System]`):** Scales HUD, button, and particle/cloud sizes by monitor DPI; `screenInsetsPx` (`top/right/bottom/left`) clamps effects and collision bounds per monitor.
-- **Visual Card HUD (`[HUD]`):** Fixed-height unified layout across `Meteo` (`Now` / `Hours` / `Days`), `Astro`, `Settings`, and detail tables; persists dragged button position and selected astro source across restarts.
+- **Under-Icons Desktop Layering:** Places the click-through top-level layered overlay behind desktop icons (`SHELLDLL_DefView` / `Progman`) in Z-order so effects never cover icons, normal windows, or the Start menu.
+- **Per-Category Multi-Monitor Controls (`[System]`):** Choose `primary` or `all` monitors independently for Clouds, Sun & Moon, Precipitation, and Atmospheric Effects.
+- **Adaptive Frame Rate (`low`, `medium`, `high`, `custom`):** Uses `targetFps` (30/60) only for falling precipitation, lightning, open HUD, dragging, or hover transitions; ~18 FPS (`55 ms`) for drifting clouds, animated sun rays, and moving effects; ~3 FPS (`300 ms`) for static layers.
+- **Forecast + Algorithmic Estimates (`~`):** Toggle `useAlgorithmicEstimates` to choose between strict API-only values (`--` when missing) or forecast data enriched with local algorithmic estimates (marked with `~`).
+- **Interactive 3-Tab Visual HUD (`[HUD]`):** `Meteo` (`Now` / `Hours` / `Days`), `Astro` (solar/lunar arcs, UV/EMI, upcoming events, and 24-constellation live sky visibility), and `Actio` (ARI risk, meteo-stress, driving/car wash, sports, fishing, sightseeing/stargazing, and clothing advice; all `Actio` readouts are local heuristic estimates marked with `~` for informational use only, not medical or road-safety advice).
 
 ### Network & Privacy
-- **Off by default:** `coords` is empty (`""`) and `nasaApiKey` is empty (`""`) by default. No network requests are made until you enter valid `lat/lon` coordinates, configure `customApiUrl` / `localWeatherPath`, or explicitly select a NASA source.
+- **Off by default:** `coords` and `nasaApiKey` are empty (`""`) by default. No network requests are made until you enter valid `lat/lon` coordinates, configure `customApiUrl` / `localWeatherPath`, or select a NASA source. Setting `primarySource` to `off` disables all network fetching (including astronomy).
 - **What is sent and where:**
-  - `api.open-meteo.com`, `air-quality-api.open-meteo.com`, `api.sunrisesunset.io`, `api.met.no`, `www.7timer.info` – receive your configured `lat/lon` coordinates via HTTPS GET. Each provider is queried at most once per refresh.
-  - `api.weatherapi.com`, `api.openweathermap.org`, `weather.visualcrossing.com`, `api.tomorrow.io` – receive your `lat/lon` coordinates and your API key, only if you enter a key for that provider and fields are still missing.
-  - `api.nasa.gov` (NeoWs) – receives only today's UTC date and your `nasaApiKey`, only when you enter your own NASA API key and select or request NASA data.
-  - `ccmc.gsfc.nasa.gov` (DONKI) – receives only a 2-day UTC date range (no key, no coordinates), only when explicitly selected as a source.
-  - `customApiUrl` – HTTP/HTTPS GET to your custom URL with `{lat}`, `{lon}`, `{key}` substituted (skipped if `{lat}`/`{lon}` are present while `coords` is empty).
+  - `api.open-meteo.com`, `air-quality-api.open-meteo.com` – receive your configured `lat/lon` coordinates via HTTPS GET (default primary source).
+  - `api.sunrisesunset.io`, `api.met.no`, `www.7timer.info` – receive your `lat/lon` coordinates as astronomy or keyless fallback providers when fields are still missing.
+  - `api.weatherapi.com`, `api.openweathermap.org`, `weather.visualcrossing.com`, `api.tomorrow.io` – receive `lat/lon` and your API key only when you enter a key for that provider, it is enabled, and fields are missing.
+  - `api.nasa.gov` (NeoWs) – receives today's UTC date and your `nasaApiKey` only when selected and a key is set.
+  - `ccmc.gsfc.nasa.gov` (DONKI) – receives a 2-day UTC date range (no key, no coordinates) only when selected.
+  - `customApiUrl` – HTTP/HTTPS GET to your custom URL with `{lat}`, `{lon}`, `{key}` substituted.
   - `localWeatherPath` – read-only local file access (up to 1 MB, no network).
-- **When requests run:** On startup (if configured), every `updateIntervalMin` minutes, every 60 seconds if all providers fail, and immediately when coordinates/source/key settings change or you click `SYNC` in the HUD.
-- **How to disable:** Leave `coords` empty, or set `primarySource` to `off` (and `Astro` source to `off`).
+- **When requests run:** On startup (if configured), every `updateIntervalMin` minutes, every 60 seconds after a failed round, and immediately when coordinates/source/key settings change or you click `SYNC`.
 */
 // ==/WindhawkModReadme==
 
@@ -47,14 +51,41 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
     - full_screen_button: Full screen + button
     - full_screen_only: Full screen only
     - button_only: Button only
+- monitorsClouds: primary
+  $name: "[System] Clouds monitors"
+  $description: "Show clouds on primary monitor or all monitors. Default: primary."
+  $options:
+    - primary: Primary monitor
+    - all: All monitors
+- monitorsCelestial: primary
+  $name: "[System] Sun & Moon monitors"
+  $description: "Show sun and moon on primary monitor or all monitors. Default: primary."
+  $options:
+    - primary: Primary monitor
+    - all: All monitors
+- monitorsPrecip: primary
+  $name: "[System] Precipitation monitors"
+  $description: "Show precipitation on primary monitor or all monitors. Default: primary."
+  $options:
+    - primary: Primary monitor
+    - all: All monitors
+- monitorsEffects: primary
+  $name: "[System] Atmospheric effects monitors"
+  $description: "Show atmospheric effects (dust, fog, smog, aurora, stars, etc.) on primary monitor or all monitors. Default: primary."
+  $options:
+    - primary: Primary monitor
+    - all: All monitors
+- useAlgorithmicEstimates: true
+  $name: "[System] Use algorithmic estimates (~)"
+  $description: "When true, missing forecast fields and derived indices (constellations, activities, lunar ephemeris) are estimated locally and marked with '~'. When false, only direct forecast API data is shown."
 - windowBounceEnabled: true
   $name: "[System] Window collision physics (full screen)"
   $description: "Top edge plays a brief hit animation and despawns the particle; side edges deflect particles downward. Default: true."
 - layerAttachMode: auto
   $name: "[System] Layer attach mode"
-  $description: "Controls Z-order placement of the full-screen weather overlay. Allowed: auto, progman_direct, desktop_bottom. Default: auto."
+  $description: "Controls Z-order placement of the top-level full-screen weather overlay. auto = behind desktop icons host (SHELLDLL_DefView / Progman); progman_direct = behind Progman; desktop_bottom = HWND_BOTTOM."
   $options:
-    - auto: Auto (below desktop icons)
+    - auto: Auto (behind desktop icons host)
     - progman_direct: Progman reference
     - desktop_bottom: Bottom of Z-order (HWND_BOTTOM)
 - performanceMode: high
@@ -103,12 +134,6 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
 - screenInsetsPx: "0/0/10/0"
   $name: "[System] Screen insets top/right/bottom/left (px)"
   $description: "Format: top/right/bottom/left in pixels (0..1000 each). Bottom inset applies in custom_offset mode. Default: 0/0/10/0."
-- multiMonitorMode: primary
-  $name: "[System] Monitors"
-  $description: "Render on primary monitor or all monitors. Allowed: primary, all. Default: primary."
-  $options:
-    - primary: Primary monitor
-    - all: All monitors
 - targetFps: 60
   $name: "[System] Target FPS (30 or 60)"
   $description: "Target frame rate for active fast motion (30 or 60). Any other value resets to 60."
@@ -119,7 +144,7 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
 # --- 2. WEATHER, ASTRONOMY SOURCES & UNITS ---
 - primarySource: open_meteo
   $name: "[Weather] Primary source"
-  $description: "Primary provider queried first; remaining missing fields are automatically aggregated from other available providers. Default: open_meteo."
+  $description: "Primary provider queried first; remaining missing fields are aggregated from other enabled providers. Set to 'off' to disable all network requests."
   $options:
     - open_meteo: Open-Meteo API
     - met_norway: MET Norway (Yr.no)
@@ -133,7 +158,7 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
     - tomorrow_io: Tomorrow.io (*)
     - custom_api: Custom JSON URL
     - local_file: Local file
-    - off: Off (disable forecast fetching)
+    - off: Off (disable all forecast fetching)
 - nasaApiKey: ""
   $name: "[Weather] NASA API key (*)"
   $description: "Personal API key for NASA NeoWs (empty by default; get a free key at api.nasa.gov)."
@@ -298,12 +323,6 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
 - skyAmbientTintOpacity: 15
   $name: "[Sky] Ambient tint intensity (%)"
   $description: "Maximum opacity for the ambient sky tint layer (0 to 50). Invalid/out-of-range resets to 15."
-- celestialMonitorMode: primary
-  $name: "[Sky] Sun & Moon monitors"
-  $description: "Show sun and moon on primary monitor or all monitors. Allowed: primary, all. Default: primary."
-  $options:
-    - primary: Primary monitor
-    - all: All monitors
 - celestialTimelineMode: auto_forecast
   $name: "[Sky] Sun & Moon timeline"
   $description: "Time source for Sun and Moon schedules and positions. Default: auto_forecast."
@@ -396,72 +415,79 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
 - effectsIntensity: 25
   $name: "[Effects] General intensity (%)"
   $description: "Strength/opacity for effects (0..100). Outside 0..100 or invalid resets to 25."
-- effectDust: auto
-  $name: "[Effects] Dust"
-  $description: "Airborne dust motes & low ground haze (auto triggers on strong dry wind or low visibility). Allowed: auto, on, off."
+- effectFogForecast: auto
+  $name: "[Effects - Meteo] Fog (Forecast WMO)"
+  $description: "Low-lying mist banks triggered directly by forecast fog codes (WMO 45/48). Allowed: auto, on, off."
   $options:
     - auto: Auto
     - on: On
     - off: Off
-- effectFog: auto
-  $name: "[Effects] Fog"
-  $description: "Low-lying mist banks along bottom edge (auto triggers on fog code or high humidity with low visibility). Allowed: auto, on, off."
-  $options:
-    - auto: Auto
-    - on: On
-    - off: Off
-- effectSmog: auto
-  $name: "[Effects] Smog"
-  $description: "Low smog band & drifting soot motes (auto triggers on calm wind with reduced visibility/haze). Allowed: auto, on, off."
+- effectFogAlgo: auto
+  $name: "[Effects - Meteo] Fog (Algorithm)"
+  $description: "Low-lying mist banks calculated from high humidity + low visibility / dew point. Skipped if Forecast Fog is already active."
   $options:
     - auto: Auto
     - on: On
     - off: Off
 - effectThunderstorm: auto
-  $name: "[Effects] Thunderstorm"
-  $description: "Storm atmosphere with branched lightning flashes. Allowed: auto, on, off."
-  $options:
-    - auto: Auto
-    - on: On
-    - off: Off
-- effectAurora: auto
-  $name: "[Effects] Aurora"
-  $description: "Smooth animated aurora curtains in upper screen area (auto triggers at night with clear/low clouds). Allowed: auto, on, off."
-  $options:
-    - auto: Auto
-    - on: On
-    - off: Off
-- effectMirage: auto
-  $name: "[Effects] Mirage"
-  $description: "Soft horizon shimmer wave band (auto triggers on hot daytime weather). Allowed: auto, on, off."
-  $options:
-    - auto: Auto
-    - on: On
-    - off: Off
-- effectThermal: auto
-  $name: "[Effects] Frost / Heat tint"
-  $description: "Subtle frost perimeter rim at <= 0 C or bottom heat shimmer at >= 30 C apparent temperature. Allowed: auto, on, off."
-  $options:
-    - auto: Auto
-    - on: On
-    - off: Off
-- effectNightStars: auto
-  $name: "[Effects] Night stars"
-  $description: "Twinkling stars in upper sky at night with low cloud cover. Allowed: auto, on, off."
+  $name: "[Effects - Meteo] Thunderstorm (Forecast)"
+  $description: "Storm atmosphere with branched lightning flashes (WMO 95/96/99). Allowed: auto, on, off."
   $options:
     - auto: Auto
     - on: On
     - off: Off
 - effectAirQuality: auto
-  $name: "[Effects] Air quality (AQI / PM2.5)"
+  $name: "[Effects - Meteo] Air quality (Forecast)"
   $description: "Suspended air quality micro-particles (auto triggers on elevated AQI / PM2.5). Allowed: auto, on, off."
   $options:
     - auto: Auto
     - on: On
     - off: Off
 - effectPollen: auto
-  $name: "[Effects] Pollen particles"
-  $description: "Floating pollen motes (auto triggers on elevated pollen index in air quality data). Allowed: auto, on, off."
+  $name: "[Effects - Meteo] Pollen (Forecast)"
+  $description: "Floating glowing pollen motes (auto triggers on elevated pollen index). Allowed: auto, on, off."
+  $options:
+    - auto: Auto
+    - on: On
+    - off: Off
+- effectDust: auto
+  $name: "[Effects - Meteo] Dust (Algorithm)"
+  $description: "Airborne dust streaks & low ground haze (algorithm: strong dry wind + reduced visibility). Allowed: auto, on, off."
+  $options:
+    - auto: Auto
+    - on: On
+    - off: Off
+- effectSmog: auto
+  $name: "[Effects - Meteo] Smog (Algorithm)"
+  $description: "Low smog band & rising soot flakes (algorithm: calm wind + reduced visibility). Allowed: auto, on, off."
+  $options:
+    - auto: Auto
+    - on: On
+    - off: Off
+- effectMirage: auto
+  $name: "[Effects - Meteo] Mirage (Algorithm)"
+  $description: "Soft horizon shimmer wave band (algorithm: hot clear daytime). Allowed: auto, on, off."
+  $options:
+    - auto: Auto
+    - on: On
+    - off: Off
+- effectThermal: auto
+  $name: "[Effects - Meteo] Frost / Heat (Algorithm)"
+  $description: "Frost perimeter rim at <= 0 C or bottom heat shimmer at >= 30 C apparent temperature. Allowed: auto, on, off."
+  $options:
+    - auto: Auto
+    - on: On
+    - off: Off
+- effectNightStars: auto
+  $name: "[Effects - Astro] Night stars (Algorithm)"
+  $description: "Twinkling stars in upper sky at night with low cloud cover. Allowed: auto, on, off."
+  $options:
+    - auto: Auto
+    - on: On
+    - off: Off
+- effectAurora: auto
+  $name: "[Effects - Astro] Aurora (Algorithm)"
+  $description: "Animated aurora curtains at night gated by latitude and NASA DONKI Kp geomagnetic index. Allowed: auto, on, off."
   $options:
     - auto: Auto
     - on: On
@@ -490,14 +516,17 @@ A lightweight **Direct2D** weather and atmosphere overlay for the Windows deskto
 #include <dwrite.h>
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cerrno>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 #include <cwchar>
 #include <cwctype>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <random>
@@ -519,16 +548,17 @@ enum class PrecipKind { None, Drizzle, Rain, Downpour, Sleet, Snow, Blizzard, Ha
 enum class PerformanceMode { Low, Medium, High, Custom };
 enum class QualityTier { Low, Medium, High };
 enum class HudWidgetMode { FullScreenButton, FullScreenOnly, ButtonOnly };
-enum class HudCategory { Meteo, Astro };
+enum class HudCategory { Meteo, Astro, Actio };
 enum class HudDataTab { Now, Hours, Days };
 enum class PrecipMode { Off, Auto, Drizzle, Rain, Downpour, Sleet, Snow, Blizzard, Hail };
 enum class PrecipSpeedMode { Auto, Custom };
 enum class TriStateMode { Auto, On, Off };
 enum class CelestialMotionMode { LineLtr, LineRtl, ArcLtr, ArcRtl };
 enum class CelestialTimelineMode { AutoForecast, AutoSystem, Custom };
-enum class CelestialMonitorMode { Primary, All };
+enum class MonitorScope { Primary, All };
 enum class FallDirMode { Auto, Down, DownLeft, DownRight };
 enum class ExpandedSection { None, Sky, Precipitation, Effects, Performance };
+enum class MetricOrigin { Unavailable, Primary, Fallback, Local };
 enum class DetailWidgetKind {
     None,
     WeatherAll,
@@ -538,7 +568,10 @@ enum class DetailWidgetKind {
     NowAirVis,
     AstroSun,
     AstroMoon,
-    AstroUvEmi
+    AstroUvEmi,
+    ActioHealth,
+    ActioOutdoor,
+    ActioClothing
 };
 
 enum class TempUnit { Celsius, Fahrenheit, Kelvin, BodyRatio, WaterFreeze, PizzaOven };
@@ -555,7 +588,8 @@ enum class DayNightUnit { Label, SolarState, VampireShift };
 
 struct GeneralEffectsState {
     bool dust = false;
-    bool fog = false;
+    bool fogForecast = false;
+    bool fogAlgo = false;
     bool smog = false;
     bool thunderstorm = false;
     bool aurora = false;
@@ -565,6 +599,7 @@ struct GeneralEffectsState {
     bool nightStars = false;
     bool airQuality = false;
     bool pollen = false;
+    bool anyFog() const { return fogForecast || fogAlgo; }
 };
 
 struct HourlyPoint {
@@ -592,7 +627,9 @@ struct DailyPoint {
     double windSpeedKmh = 0.0;
     double windDirDeg = 0.0;
     double pressureHpa = 1013.25;
+    bool pressureIsEst = true;
     double aqiValue = 25.0;
+    bool aqiIsEst = true;
     double emiKp = 2.0;
     double sunriseHour = 6.5;
     double sunsetHour = 18.5;
@@ -701,12 +738,18 @@ struct ForecastSnapshot {
     MetricMeta mNeo;
     MetricMeta mSpaceWeather;
 
+    std::map<std::wstring, int> providerFieldCounts;
     std::wstring lastUpdateText = L"--:--";
     std::wstring sourceLabel = L"none";
 };
 
 struct Settings {
     HudWidgetMode hudWidgetMode = HudWidgetMode::FullScreenButton;
+    MonitorScope monitorsClouds = MonitorScope::Primary;
+    MonitorScope monitorsCelestial = MonitorScope::Primary;
+    MonitorScope monitorsPrecip = MonitorScope::Primary;
+    MonitorScope monitorsEffects = MonitorScope::Primary;
+    bool useAlgorithmicEstimates = true;
     bool windowBounceEnabled = true;
     std::wstring layerAttachMode = L"auto";
     PerformanceMode performanceMode = PerformanceMode::High;
@@ -720,12 +763,21 @@ struct Settings {
     int rightInsetPx = 0;
     int bottomInsetPx = 10;
     int leftInsetPx = 0;
-    std::wstring multiMonitorMode = L"primary";
     int targetFps = 60;
     bool pauseOnFullscreen = true;
 
     std::wstring primarySource = L"open_meteo";
     std::wstring astroPrimarySource = L"sunrise_sunset_io";
+    std::vector<std::wstring> meteoOrder = {
+        L"open_meteo", L"met_norway", L"seven_timer", L"weatherapi",
+        L"openweathermap", L"visual_crossing", L"tomorrow_io", L"custom_api"
+    };
+    std::vector<std::wstring> astroOrder = {
+        L"sunrise_sunset_io", L"open_meteo", L"weatherapi",
+        L"nasa_donki", L"nasa_neows", L"visual_crossing", L"custom_api", L"local_file"
+    };
+    std::set<std::wstring> disabledProviders;
+
     std::wstring nasaApiKey;
     std::wstring weatherapiKey;
     std::wstring openweathermapKey;
@@ -768,7 +820,6 @@ struct Settings {
     bool topCloudCoverEnabled = false;
     bool skyAmbientTintEnabled = false;
     int skyAmbientTintOpacity = 15;
-    CelestialMonitorMode celestialMonitorMode = CelestialMonitorMode::Primary;
     CelestialTimelineMode celestialTimelineMode = CelestialTimelineMode::AutoForecast;
     double customSunriseHour = 6.5;
     double customSunsetHour = 18.5;
@@ -789,8 +840,9 @@ struct Settings {
     int precipIntensity = 25;
 
     int effectsIntensity = 25;
+    TriStateMode effectFogForecast = TriStateMode::Auto;
+    TriStateMode effectFogAlgo = TriStateMode::Auto;
     TriStateMode effectDust = TriStateMode::Auto;
-    TriStateMode effectFog = TriStateMode::Auto;
     TriStateMode effectSmog = TriStateMode::Auto;
     TriStateMode effectThunderstorm = TriStateMode::Auto;
     TriStateMode effectAurora = TriStateMode::Auto;
@@ -841,9 +893,18 @@ struct InteractiveControl {
     std::wstring tooltipText;
 };
 
+struct ProviderRowHit {
+    D2D1_RECT_F rowRect{};
+    D2D1_RECT_F gripRect{};
+    bool isAstro = false;
+    int index = 0;
+    std::wstring srcId;
+};
+
 struct FallingItem {
     PrecipKind kind = PrecipKind::Snow;
     bool isFlakeSub = false;
+    int monIndex = 0;
     float x = 0.0f;
     float y = 0.0f;
     float vx = 0.0f;
@@ -870,8 +931,10 @@ struct CachedSurface {
     HBITMAP dib = nullptr;
     HGDIOBJ oldBmp = nullptr;
     ID2D1Bitmap* flakeSprite = nullptr;
+    ID2D1Bitmap* cloudLobeSprite = nullptr;
     ID2D1SolidColorBrush* sharedBrush = nullptr;
     D2D1_COLOR_F spriteColor = D2D1::ColorF(0, 0, 0, 0);
+    D2D1_COLOR_F cloudSpriteColor = D2D1::ColorF(0, 0, 0, 0);
     int width = 0;
     int height = 0;
 };
@@ -880,6 +943,7 @@ std::mutex g_mutex;
 Settings g_settings;
 ForecastSnapshot g_forecast;
 bool g_forecastDirty = true;
+std::atomic<bool> g_geometryDirty{true};
 std::wstring g_lastFetchedSource;
 std::wstring g_lastFetchedAstroSource;
 double g_lastFetchedLat = 0.0;
@@ -908,6 +972,14 @@ int g_dragStartScreenX = 0;
 int g_dragStartScreenY = 0;
 float g_dragStartBtnCx = 0.0f;
 float g_dragStartBtnCy = 0.0f;
+
+bool g_draggingProvider = false;
+bool g_dragProviderIsAstro = false;
+int g_dragProviderFromIdx = -1;
+int g_dragProviderHoverIdx = -1;
+float g_dragProviderCurY = 0.0f;
+std::vector<ProviderRowHit> g_providerRows;
+
 int g_hudScrollPx = 0;
 int g_hudMaxScrollPx = 0;
 bool g_hudSettingsView = false;
@@ -919,6 +991,7 @@ DetailWidgetKind g_nowDetail = DetailWidgetKind::None;
 DetailWidgetKind g_hoursDetail = DetailWidgetKind::None;
 DetailWidgetKind g_daysDetail = DetailWidgetKind::None;
 DetailWidgetKind g_astroDetail = DetailWidgetKind::None;
+DetailWidgetKind g_actioDetail = DetailWidgetKind::None;
 int g_hoursPage = 0;
 int g_daysPage = 0;
 int g_settingsMeteoPage = 0;
@@ -949,6 +1022,7 @@ float g_primaryDpiScale = 1.0f;
 std::vector<MonitorCanvasRect> g_monitorRects;
 std::vector<WindowSurfaceBox> g_bounceWindows;
 std::vector<FallingItem> g_falling;
+std::vector<FallingItem> g_previewFalling;
 LightningFlash g_lightning;
 
 QualityTier ResolveCategoryTier(const Settings& cfg, QualityTier customTier) {
@@ -964,10 +1038,20 @@ float GetTierScale(QualityTier tier) {
     return 1.35f;
 }
 
+bool AnyMonitorScopeAll(const Settings& cfg) {
+    return cfg.monitorsClouds == MonitorScope::All ||
+           cfg.monitorsCelestial == MonitorScope::All ||
+           cfg.monitorsPrecip == MonitorScope::All ||
+           cfg.monitorsEffects == MonitorScope::All;
+}
+
+size_t GetActiveMonitorCount(MonitorScope scope) {
+    if (g_monitorRects.empty()) return 0;
+    return (scope == MonitorScope::All) ? g_monitorRects.size() : 1;
+}
+
 bool HasAnyForecastConsumer(const Settings& cfg) {
-    bool meteoOff = (cfg.primarySource == L"off");
-    bool astroOff = (cfg.astroPrimarySource == L"off");
-    if (meteoOff && astroOff) return false;
+    if (cfg.primarySource == L"off") return false;
     if (cfg.primarySource == L"custom_api") {
         if (cfg.customApiUrl.empty()) return false;
         bool needsCoords = (cfg.customApiUrl.find(L"{lat}") != std::wstring::npos) ||
@@ -1246,7 +1330,10 @@ std::vector<std::wstring> SplitSlashTokens(const std::wstring& raw) {
     return tokens;
 }
 
-std::vector<std::wstring> BuildOrderedProvidersForPrimary(const std::wstring& primarySrc) {
+std::vector<std::wstring> BuildOrderedProvidersForPrimary(const std::wstring& primarySrc,
+                                                          const Settings& cfg,
+                                                          bool astroPass) {
+    const std::vector<std::wstring>& customOrder = astroPass ? cfg.astroOrder : cfg.meteoOrder;
     const std::wstring allProviders[12] = {
         L"open_meteo", L"sunrise_sunset_io", L"met_norway", L"seven_timer",
         L"weatherapi", L"openweathermap", L"visual_crossing", L"tomorrow_io",
@@ -1254,12 +1341,15 @@ std::vector<std::wstring> BuildOrderedProvidersForPrimary(const std::wstring& pr
     };
     std::vector<std::wstring> ordered;
     ordered.reserve(12);
-    if (!primarySrc.empty() && primarySrc != L"off") {
-        ordered.push_back(primarySrc);
-    }
-    for (const auto& p : allProviders) {
-        if (p != primarySrc) ordered.push_back(p);
-    }
+    auto addUnique = [&](const std::wstring& id) {
+        if (id.empty() || id == L"off") return;
+        if (std::find(ordered.begin(), ordered.end(), id) == ordered.end()) {
+            ordered.push_back(id);
+        }
+    };
+    addUnique(primarySrc);
+    for (const auto& p : customOrder) addUnique(p);
+    for (const auto& p : allProviders) addUnique(p);
     return ordered;
 }
 
@@ -1296,6 +1386,34 @@ std::wstring FormatProviderHudBadge(const std::wstring& src) {
     return ProviderRequiresApiKey(src) ? (src + L"*") : src;
 }
 
+std::wstring ProviderIdToSourceLabel(const std::wstring& src) {
+    if (src == L"open_meteo") return L"Open-Meteo";
+    if (src == L"met_norway") return L"Yr.no";
+    if (src == L"seven_timer") return L"7Timer!";
+    if (src == L"weatherapi") return L"WeatherAPI";
+    if (src == L"openweathermap") return L"OWM";
+    if (src == L"visual_crossing") return L"VisCross";
+    if (src == L"tomorrow_io") return L"Tomorrow";
+    if (src == L"sunrise_sunset_io") return L"SunriseSunset.io";
+    if (src == L"nasa_neows") return L"NASA NeoWs";
+    if (src == L"nasa_donki") return L"NASA DONKI";
+    if (src == L"custom_api") return L"Custom API";
+    if (src == L"local_file") return L"Local File";
+    return src;
+}
+
+MetricOrigin ClassifyMetricOrigin(const ForecastSnapshot& snap, const MetricMeta& meta,
+                                  const std::wstring& selectedPrimaryId, bool localFallbackOk = false) {
+    if (snap.valid && meta.available) {
+        std::wstring expectedLabel = ProviderIdToSourceLabel(selectedPrimaryId);
+        if (!meta.sourceName.empty() && meta.sourceName == expectedLabel) {
+            return MetricOrigin::Primary;
+        }
+        return MetricOrigin::Fallback;
+    }
+    return localFallbackOk ? MetricOrigin::Local : MetricOrigin::Unavailable;
+}
+
 PerformanceMode ParsePerformanceMode(const std::wstring& s) {
     std::wstring v = ToLower(Trim(s));
     if (v == L"low") return PerformanceMode::Low;
@@ -1316,6 +1434,10 @@ HudWidgetMode ParseHudWidgetMode(const std::wstring& s) {
     if (v == L"full_screen_only") return HudWidgetMode::FullScreenOnly;
     if (v == L"button_only") return HudWidgetMode::ButtonOnly;
     return HudWidgetMode::FullScreenButton;
+}
+
+MonitorScope ParseMonitorScope(const std::wstring& s) {
+    return ToLower(Trim(s)) == L"all" ? MonitorScope::All : MonitorScope::Primary;
 }
 
 PrecipMode ParsePrecipMode(const std::wstring& s) {
@@ -1340,10 +1462,6 @@ TriStateMode ParseTriState(const std::wstring& s) {
     if (v == L"on") return TriStateMode::On;
     if (v == L"off") return TriStateMode::Off;
     return TriStateMode::Auto;
-}
-
-CelestialMonitorMode ParseCelestialMonitorMode(const std::wstring& s) {
-    return ToLower(Trim(s)) == L"all" ? CelestialMonitorMode::All : CelestialMonitorMode::Primary;
 }
 
 CelestialMotionMode ParseCelestialMotion(const std::wstring& s) {
@@ -1822,10 +1940,10 @@ double ComputeStrictWindowProgress(double nowH, double startH, double endH, doub
     return std::clamp(elapsed / std::max(0.1, span), 0.0, 1.0);
 }
 
+// Meteorological wind direction is where the wind comes FROM:
+// East wind (90 deg, sin > 0) pushes particles LEFT (-1); West wind (270 deg, sin < 0) pushes RIGHT (+1).
 int WindDegToSign(double deg) {
-    double norm = std::fmod(deg, 360.0);
-    if (norm < 0.0) norm += 360.0;
-    return (norm >= 45.0 && norm < 225.0) ? 1 : -1;
+    return (std::sin(deg * kPi / 180.0) > 0.0) ? -1 : 1;
 }
 
 const wchar_t* WindDegToCompass16(double deg) {
@@ -1835,7 +1953,7 @@ const wchar_t* WindDegToCompass16(double deg) {
         L"N", L"NNE", L"NE", L"ENE",
         L"E", L"ESE", L"SE", L"SSE",
         L"S", L"SSW", L"SW", L"WSW",
-        L"W", L"NWW", L"NW", L"NNW"
+        L"W", L"WNW", L"NW", L"NNW"
     };
     int idx = static_cast<int>(std::llround(norm / 22.5)) % 16;
     return kDirs[idx];
@@ -1950,6 +2068,236 @@ std::vector<std::wstring> BuildUpcomingAstroEvents(const ForecastSnapshot& snap)
     return out;
 }
 
+struct VisibleConstellation {
+    std::wstring name;
+    double altDeg = 0.0;
+};
+
+std::vector<VisibleConstellation> BuildVisibleConstellations(double latDeg, double lonDeg, int maxCount = 5) {
+    struct ConstEntry {
+        const wchar_t* name;
+        double raHours;
+        double decDeg;
+    };
+    static const ConstEntry kCatalog[24] = {
+        {L"Ursa Major",  11.0,  55.0},
+        {L"Ursa Minor",  15.0,  78.0},
+        {L"Cassiopeia",   1.0,  60.0},
+        {L"Draco",       17.0,  65.0},
+        {L"Cepheus",     22.0,  70.0},
+        {L"Orion",        5.6,   5.0},
+        {L"Taurus",       4.5,  16.0},
+        {L"Gemini",       7.0,  22.0},
+        {L"Canis Major",  6.8, -22.0},
+        {L"Auriga",       5.8,  42.0},
+        {L"Perseus",      3.5,  45.0},
+        {L"Leo",         10.5,  15.0},
+        {L"Virgo",       13.4,  -4.0},
+        {L"Bootes",      14.7,  30.0},
+        {L"Cygnus",      20.6,  42.0},
+        {L"Lyra",        18.9,  37.0},
+        {L"Aquila",      19.7,   3.0},
+        {L"Scorpius",    16.9, -27.0},
+        {L"Sagittarius", 19.0, -28.0},
+        {L"Hercules",    17.4,  28.0},
+        {L"Pegasus",     22.7,  20.0},
+        {L"Andromeda",    0.8,  38.0},
+        {L"Crux",        12.4, -60.0},
+        {L"Centaurus",   13.5, -47.0}
+    };
+
+    // Local Sidereal Time (hours) from current UTC epoch + longitude
+    double jd = (static_cast<double>(GetNowEpochSec()) / 86400.0) + 2440587.5;
+    double d = jd - 2451545.0;
+    double gmstHours = std::fmod(18.697374558 + 24.06570982441908 * d, 24.0);
+    if (gmstHours < 0.0) gmstHours += 24.0;
+    double lstHours = std::fmod(gmstHours + lonDeg / 15.0, 24.0);
+    if (lstHours < 0.0) lstHours += 24.0;
+
+    double latRad = latDeg * (kPi / 180.0);
+    std::vector<VisibleConstellation> visible;
+    visible.reserve(24);
+    for (const auto& c : kCatalog) {
+        double haRad = (lstHours - c.raHours) * 15.0 * (kPi / 180.0);
+        double decRad = c.decDeg * (kPi / 180.0);
+        double sinAlt = std::sin(latRad) * std::sin(decRad) +
+                        std::cos(latRad) * std::cos(decRad) * std::cos(haRad);
+        double altDeg = std::asin(std::clamp(sinAlt, -1.0, 1.0)) * (180.0 / kPi);
+        if (altDeg >= 15.0) {
+            visible.push_back(VisibleConstellation{c.name, altDeg});
+        }
+    }
+    std::sort(visible.begin(), visible.end(), [](const VisibleConstellation& a, const VisibleConstellation& b) {
+        return a.altDeg > b.altDeg;
+    });
+    if (static_cast<int>(visible.size()) > maxCount) {
+        visible.resize(static_cast<size_t>(maxCount));
+    }
+    return visible;
+}
+
+struct ActivityMetrics {
+    // Card 1: Health & Utility
+    std::wstring ariStatus = L"--";
+    std::wstring ariNote = L"--";
+    D2D1_COLOR_F ariCol = D2D1::ColorF(0.6f, 0.65f, 0.72f, 1.0f);
+
+    std::wstring stressStatus = L"--";
+    std::wstring stressNote = L"--";
+    D2D1_COLOR_F stressCol = D2D1::ColorF(0.6f, 0.65f, 0.72f, 1.0f);
+
+    std::wstring drivingStatus = L"--";
+    std::wstring carWashStatus = L"--";
+    D2D1_COLOR_F drivingCol = D2D1::ColorF(0.6f, 0.65f, 0.72f, 1.0f);
+
+    // Card 2: Outdoor & Leisure
+    std::wstring runningStatus = L"--";
+    std::wstring cyclingStatus = L"--";
+    std::wstring tennisGolfStatus = L"--";
+    D2D1_COLOR_F sportCol = D2D1::ColorF(0.6f, 0.65f, 0.72f, 1.0f);
+
+    std::wstring fishingStatus = L"--";
+    std::wstring fishingNote = L"--";
+    D2D1_COLOR_F fishingCol = D2D1::ColorF(0.6f, 0.65f, 0.72f, 1.0f);
+
+    std::wstring sightStatus = L"--";
+    std::wstring sightNote = L"--";
+    D2D1_COLOR_F sightCol = D2D1::ColorF(0.6f, 0.65f, 0.72f, 1.0f);
+
+    // Card 3: Clothing
+    std::wstring outfitMain = L"--";
+    std::wstring outfitLayers = L"--";
+    std::vector<std::wstring> gearTags;
+    D2D1_COLOR_F outfitCol = D2D1::ColorF(0.35f, 0.72f, 1.0f, 1.0f);
+};
+
+ActivityMetrics ComputeActivityMetrics(const Settings& cfg, const ForecastSnapshot& snap, double moonPhase01) {
+    ActivityMetrics a;
+    if (!snap.valid || !cfg.useAlgorithmicEstimates) return a;
+
+    const D2D1_COLOR_F kGreen  = D2D1::ColorF(0.24f, 0.85f, 0.48f, 1.0f);
+    const D2D1_COLOR_F kYellow = D2D1::ColorF(0.95f, 0.82f, 0.24f, 1.0f);
+    const D2D1_COLOR_F kOrange = D2D1::ColorF(0.96f, 0.54f, 0.22f, 1.0f);
+    const D2D1_COLOR_F kRed    = D2D1::ColorF(0.92f, 0.30f, 0.34f, 1.0f);
+
+    double t = snap.tempC;
+    double feels = snap.mFeelsLike.available ? snap.apparentTempC : snap.tempC;
+    double hum = snap.humidityPct;
+    double dew = snap.dewPointC;
+    double wind = snap.windSpeedKmh;
+    double gusts = std::max(wind, snap.windGustsKmh);
+    double precip = snap.precipMm;
+    double vis = snap.visibilityM;
+    double aqi = snap.aqiValue;
+    double uv = snap.uvIndex;
+    double clouds = snap.cloudCoverPct;
+    double pTrend3h = 0.0;
+    if (snap.hourly.size() >= 4) {
+        pTrend3h = snap.hourly[3].pressureHpa - snap.hourly[0].pressureHpa;
+    }
+
+    // 1a. ARI / Cold risk
+    int ariScore = 0;
+    if (t <= 5.0 && dew <= 0.0) ariScore += 2;
+    else if (t <= 8.0 && hum >= 82.0 && wind >= 18.0) ariScore += 2;
+    else if (t <= 10.0) ariScore += 1;
+    if (aqi >= 75.0) ariScore += 1;
+    if (ariScore >= 2) { a.ariStatus = L"~High"; a.ariNote = L"Cold/dry or damp wind"; a.ariCol = kRed; }
+    else if (ariScore == 1) { a.ariStatus = L"~Moderate"; a.ariNote = L"Keep throat warm"; a.ariCol = kYellow; }
+    else { a.ariStatus = L"~Low"; a.ariNote = L"Comfortable air"; a.ariCol = kGreen; }
+
+    // 1b. Meteo-Stress (pressure swing + geomagnetic Kp)
+    int stressScore = 0;
+    if (std::abs(pTrend3h) >= 4.5) stressScore += 2;
+    else if (std::abs(pTrend3h) >= 2.5) stressScore += 1;
+    if (snap.hasSpaceWeather && snap.flareKpEst >= 5.0) stressScore += 2;
+    else if (snap.hasSpaceWeather && snap.flareKpEst >= 4.0) stressScore += 1;
+    if (stressScore >= 3) { a.stressStatus = L"~High"; a.stressNote = L"Front / Kp storm"; a.stressCol = kRed; }
+    else if (stressScore >= 1) { a.stressStatus = L"~Moderate"; a.stressNote = L"Mild pressure shift"; a.stressCol = kYellow; }
+    else { a.stressStatus = L"~Calm"; a.stressNote = L"Stable pressure"; a.stressCol = kGreen; }
+
+    // 1c. Driving & Car Wash
+    bool iceRisk = (t <= 1.0 && (precip > 0.1 || hum >= 88.0));
+    if (iceRisk || vis < 1000.0 || precip >= 5.0 || gusts >= 55.0) {
+        a.drivingStatus = L"~Hazard"; a.drivingCol = kRed;
+    } else if (vis < 4000.0 || precip > 0.2 || gusts >= 35.0) {
+        a.drivingStatus = L"~Caution"; a.drivingCol = kYellow;
+    } else {
+        a.drivingStatus = L"~Clear"; a.drivingCol = kGreen;
+    }
+    double precipNext6h = precip;
+    for (size_t i = 0; i < snap.hourly.size() && i < 6; ++i) precipNext6h += snap.hourly[i].precipMm;
+    a.carWashStatus = (precipNext6h > 0.3) ? L"~Skip wash" : ((hum < 75.0) ? L"~Wash OK" : L"~Fair wash");
+
+    // 2a. Sport (Running / Cycling / Tennis-Golf)
+    bool badAir = (aqi >= 100.0);
+    bool wet = (precip > 0.3 || snap.precipKind != PrecipKind::None);
+    if (badAir || wet || feels < -5.0 || feels > 32.0) {
+        a.runningStatus = L"Run: ~Indoor"; a.sportCol = kOrange;
+    } else if (feels >= 8.0 && feels <= 20.0 && hum < 75.0 && wind < 20.0) {
+        a.runningStatus = L"Run: ~Ideal"; a.sportCol = kGreen;
+    } else {
+        a.runningStatus = L"Run: ~Good"; a.sportCol = kYellow;
+    }
+    a.cyclingStatus = (iceRisk || wet || gusts >= 35.0) ? L"Bike: ~Avoid" : ((wind >= 22.0) ? L"Bike: ~Windy" : L"Bike: ~Safe");
+    a.tennisGolfStatus = (wet || gusts >= 28.0 || feels < 6.0) ? L"Court: ~Poor" : L"Court: ~Playable";
+
+    // 2b. Fishing
+    double moonBonus = (moonPhase01 < 0.10 || moonPhase01 > 0.90 || std::abs(moonPhase01 - 0.50) < 0.10) ? 1.0 : 0.0;
+    int fishScore = 0;
+    if (pTrend3h >= -1.5 && pTrend3h <= 3.0) fishScore += 2;
+    if (wind >= 4.0 && wind <= 22.0) fishScore += 1;
+    if (clouds >= 25.0 && clouds <= 85.0) fishScore += 1;
+    if (moonBonus > 0.5) fishScore += 1;
+    if (fishScore >= 4) { a.fishingStatus = L"~Peak"; a.fishingNote = L"Steady press + bite"; a.fishingCol = kGreen; }
+    else if (fishScore >= 2) { a.fishingStatus = L"~Good"; a.fishingNote = L"Moderate activity"; a.fishingCol = kYellow; }
+    else { a.fishingStatus = L"~Slow"; a.fishingNote = L"Unfavorable front"; a.fishingCol = kOrange; }
+
+    // 2c. Sightseeing (Photo by day / Stargazing by night)
+    if (snap.isDay) {
+        if (!wet && vis >= 8000.0 && clouds >= 15.0 && clouds <= 65.0) {
+            a.sightStatus = L"~Great Photo"; a.sightNote = L"Soft light & clear"; a.sightCol = kGreen;
+        } else if (!wet && vis >= 5000.0) {
+            a.sightStatus = L"~Good Walk"; a.sightNote = L"Clear visibility"; a.sightCol = kYellow;
+        } else {
+            a.sightStatus = L"~Low View"; a.sightNote = L"Haze / precip"; a.sightCol = kOrange;
+        }
+    } else {
+        double moonIllum = 0.5 * (1.0 - std::cos(moonPhase01 * 2.0 * kPi));
+        int starScore = static_cast<int>(std::clamp((100.0 - clouds) * 0.7 + (1.0 - moonIllum) * 30.0, 0.0, 100.0));
+        if (wet || vis < 4000.0) starScore = std::min(starScore, 15);
+        wchar_t sb[32] = {};
+        swprintf_s(sb, L"~Stars %d%%", starScore);
+        a.sightStatus = sb;
+        a.sightNote = (starScore >= 70) ? L"Dark clear sky" : ((starScore >= 40) ? L"Partial sky" : L"Cloudy / bright moon");
+        a.sightCol = (starScore >= 70) ? kGreen : ((starScore >= 40) ? kYellow : kOrange);
+    }
+
+    // 3. Clothing advice
+    if (feels >= 25.0) {
+        a.outfitMain = L"~Light Summer"; a.outfitLayers = L"T-shirt, shorts, breathable shoes"; a.outfitCol = kOrange;
+    } else if (feels >= 18.0) {
+        a.outfitMain = L"~Casual Light"; a.outfitLayers = L"Tee or light shirt, jeans / chinos"; a.outfitCol = kGreen;
+    } else if (feels >= 11.0) {
+        a.outfitMain = L"~Light Layer"; a.outfitLayers = L"Hoodie, cardigan or light jacket"; a.outfitCol = D2D1::ColorF(0.42f, 0.80f, 1.0f, 1.0f);
+    } else if (feels >= 3.0) {
+        a.outfitMain = L"~Warm Jacket"; a.outfitLayers = L"Sweater + mid-season coat"; a.outfitCol = D2D1::ColorF(0.35f, 0.68f, 1.0f, 1.0f);
+    } else if (feels >= -7.0) {
+        a.outfitMain = L"~Winter Coat"; a.outfitLayers = L"Thermal layer, insulated coat, hat"; a.outfitCol = D2D1::ColorF(0.55f, 0.72f, 1.0f, 1.0f);
+    } else {
+        a.outfitMain = L"~Heavy Winter"; a.outfitLayers = L"Down parka, gloves, scarf, warm boots"; a.outfitCol = D2D1::ColorF(0.70f, 0.62f, 1.0f, 1.0f);
+    }
+    if (wet) a.gearTags.push_back(L"Umbrella");
+    if (snap.isDay && uv >= 4.0) a.gearTags.push_back(L"Sunglasses");
+    if (snap.isDay && uv >= 6.0) a.gearTags.push_back(L"SPF 30+");
+    if (gusts >= 28.0) a.gearTags.push_back(L"Windproof");
+    if (feels <= 4.0) a.gearTags.push_back(L"Scarf / Hat");
+    if (aqi >= 100.0) a.gearTags.push_back(L"Mask (AQI)");
+    if (a.gearTags.empty()) a.gearTags.push_back(L"No extra gear");
+
+    return a;
+}
+
 D2D1_COLOR_F ComputeProviderStatusTint(const ForecastSnapshot& snap) {
     if (snap.lastFetchFailed) return D2D1::ColorF(0.92f, 0.30f, 0.30f, 0.95f);
     if (!snap.valid || snap.lastSuccessEpochSec <= 0) return D2D1::ColorF(0.95f, 0.78f, 0.24f, 0.95f);
@@ -2000,8 +2348,14 @@ double GetLocalHourFloat() {
            static_cast<double>(st.wSecond) / 3600.0;
 }
 
+// Search inside "daily": scope first so we don't hit "daily_units":{"sunrise":"iso8601"}.
 bool TryExtractIsoTimeHour(const std::string& json, const std::string& key, double& outHour) {
-    size_t pos = json.find("\"" + key + "\"");
+    size_t searchFrom = json.find("\"daily\":");
+    if (searchFrom == std::string::npos) searchFrom = 0;
+    size_t pos = json.find("\"" + key + "\"", searchFrom);
+    if (pos == std::string::npos && searchFrom != 0) {
+        pos = json.find("\"" + key + "\"", 0);
+    }
     if (pos == std::string::npos) return false;
     size_t arrStart = json.find('[', pos);
     if (arrStart == std::string::npos) return false;
@@ -2011,7 +2365,7 @@ bool TryExtractIsoTimeHour(const std::string& json, const std::string& key, doub
     if (q2 == std::string::npos) return false;
     std::string iso = json.substr(q1 + 1, q2 - q1 - 1);
     size_t tPos = iso.find('T');
-    if (tPos == std::string::npos || tPos + 5 >= iso.size()) return false;
+    if (tPos == std::string::npos || tPos + 5 > iso.size()) return false;
     int hh = std::atoi(iso.substr(tPos + 1, 2).c_str());
     int mm = std::atoi(iso.substr(tPos + 4, 2).c_str());
     if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return false;
@@ -2085,6 +2439,24 @@ int64_t ParseIsoLocalToEpochSec(const std::string& iso) {
     return (res > 0) ? static_cast<int64_t>(res) : GetNowEpochSec();
 }
 
+int64_t ParseIsoUtcToEpochSec(const std::string& iso) {
+    if (iso.size() < 10) return GetNowEpochSec();
+    tm t = {};
+    t.tm_year = std::atoi(iso.substr(0, 4).c_str()) - 1900;
+    t.tm_mon = std::atoi(iso.substr(5, 2).c_str()) - 1;
+    t.tm_mday = std::atoi(iso.substr(8, 2).c_str());
+    size_t tPos = iso.find('T');
+    if (tPos != std::string::npos && tPos + 5 <= iso.size()) {
+        t.tm_hour = std::atoi(iso.substr(tPos + 1, 2).c_str());
+        t.tm_min = std::atoi(iso.substr(tPos + 4, 2).c_str());
+        if (tPos + 8 <= iso.size() && iso[tPos + 6] == ':') {
+            t.tm_sec = std::atoi(iso.substr(tPos + 7, 2).c_str());
+        }
+    }
+    time_t res = _mkgmtime(&t);
+    return (res > 0) ? static_cast<int64_t>(res) : GetNowEpochSec();
+}
+
 void ParseOpenMeteoSeriesArrays(const std::string& json, ForecastSnapshot& outSnap) {
     size_t hPos = json.find("\"hourly\":");
     if (hPos != std::string::npos) {
@@ -2096,18 +2468,43 @@ void ParseOpenMeteoSeriesArrays(const std::string& json, ForecastSnapshot& outSn
         auto wDirs = ExtractJsonDoubleArray(json, hPos, "wind_direction_10m");
         auto press = ExtractJsonDoubleArray(json, hPos, "pressure_msl");
         auto uvs = ExtractJsonDoubleArray(json, hPos, "uv_index");
+        auto dews = ExtractJsonDoubleArray(json, hPos, "dew_point_2m");
+        auto viss = ExtractJsonDoubleArray(json, hPos, "visibility");
 
         if (!times.empty() && temps.size() == times.size()) {
             SYSTEMTIME st = {};
             GetLocalTime(&st);
             char nowPrefix[20] = {};
             snprintf(nowPrefix, sizeof(nowPrefix), "%04u-%02u-%02uT%02u:", st.wYear, st.wMonth, st.wDay, st.wHour);
+            int64_t nowEp = GetNowEpochSec();
             size_t startIdx = 0;
+            bool foundExact = false;
             for (size_t i = 0; i < times.size(); ++i) {
                 if (times[i].rfind(nowPrefix, 0) == 0) {
                     startIdx = i;
+                    foundExact = true;
                     break;
                 }
+            }
+            if (!foundExact) {
+                for (size_t i = 0; i < times.size(); ++i) {
+                    if (ParseIsoLocalToEpochSec(times[i]) >= nowEp - 1800) {
+                        startIdx = i;
+                        break;
+                    }
+                }
+            }
+            if (!outSnap.mUv.available && startIdx < uvs.size()) {
+                outSnap.uvIndex = std::max(0.0, uvs[startIdx]);
+                outSnap.mUv.available = true;
+            }
+            if (!outSnap.mDewPoint.available && startIdx < dews.size()) {
+                outSnap.dewPointC = dews[startIdx];
+                outSnap.mDewPoint.available = true;
+            }
+            if (!outSnap.mVisibility.available && startIdx < viss.size()) {
+                outSnap.visibilityM = std::max(0.0, viss[startIdx]);
+                outSnap.mVisibility.available = true;
             }
             outSnap.hourly.clear();
             for (size_t i = startIdx; i < times.size() && outSnap.hourly.size() < 24; ++i) {
@@ -2124,8 +2521,8 @@ void ParseOpenMeteoSeriesArrays(const std::string& json, ForecastSnapshot& outSn
                 hp.hourOfDay = hrVal;
                 hp.epochSec = ParseIsoLocalToEpochSec(times[i]);
                 hp.tempC = temps[i];
-                hp.tempMinC = temps[i] - 0.6;
-                hp.tempMaxC = temps[i] + 0.6;
+                hp.tempMinC = temps[i];
+                hp.tempMaxC = temps[i];
                 hp.precipMm = (i < precs.size()) ? std::max(0.0, precs[i]) : 0.0;
                 hp.windSpeedKmh = (i < winds.size()) ? std::max(0.0, winds[i]) : outSnap.windSpeedKmh;
                 hp.windDirDeg = (i < wDirs.size()) ? wDirs[i] : outSnap.windDirDeg;
@@ -2170,9 +2567,11 @@ void ParseOpenMeteoSeriesArrays(const std::string& json, ForecastSnapshot& outSn
                 dp.precipMm = (i < pSum.size()) ? std::max(0.0, pSum[i]) : 0.0;
                 dp.windSpeedKmh = (i < dWinds.size()) ? std::max(0.0, dWinds[i]) : outSnap.windSpeedKmh;
                 dp.windDirDeg = (i < dDirs.size()) ? dDirs[i] : outSnap.windDirDeg;
-                dp.pressureHpa = outSnap.pressureHpa + std::sin(static_cast<double>(i) * 1.1) * 3.5;
+                dp.pressureHpa = outSnap.pressureHpa;
+                dp.pressureIsEst = (i > 0);
                 dp.aqiValue = outSnap.aqiValue;
-                dp.emiKp = std::clamp(outSnap.flareKpEst + std::cos(static_cast<double>(i) * 0.9) * 1.2, 1.0, 8.0);
+                dp.aqiIsEst = (i > 0);
+                dp.emiKp = outSnap.flareKpEst;
                 dp.sunriseHour = (i < dSr.size()) ? ParseHourFromFlexibleTimeStr(dSr[i]) : outSnap.sunriseHour;
                 if (dp.sunriseHour < 0.0) dp.sunriseHour = outSnap.sunriseHour;
                 dp.sunsetHour = (i < dSs.size()) ? ParseHourFromFlexibleTimeStr(dSs[i]) : outSnap.sunsetHour;
@@ -2347,7 +2746,7 @@ void ApplyEffectsColors(const std::wstring& raw, Settings& cfg) {
 }
 
 std::wstring ReadPersistedStringValue(LPCWSTR key) {
-    wchar_t buf[256] = {};
+    wchar_t buf[512] = {};
     size_t len = Wh_GetStringValue(key, buf, _countof(buf));
     if (len == 0) return L"";
     return Trim(std::wstring(buf));
@@ -2357,18 +2756,27 @@ void WritePersistedStringValue(LPCWSTR key, const std::wstring& val) {
     Wh_SetStringValue(key, val.c_str());
 }
 
-void SavePersistedHudRuntimeState(const Settings& cur) {
-    WritePersistedStringValue(L"hud_astroPrimarySource", cur.astroPrimarySource);
-    WritePersistedStringValue(L"hud_primarySource", cur.primarySource);
-    if (cur.hasCustomBtnPos) {
-        wchar_t posBuf[64] = {};
-        swprintf_s(posBuf, L"%.4f/%.4f", cur.hudBtnRelX, cur.hudBtnRelY);
-        std::wstring posStr(posBuf);
-        for (wchar_t& c : posStr) {
-            if (c == L',') c = L'.';
-        }
-        WritePersistedStringValue(L"hud_btnRelPos", posStr);
+std::wstring JoinCommaList(const std::vector<std::wstring>& list) {
+    std::wstring out;
+    for (size_t i = 0; i < list.size(); ++i) {
+        if (i > 0) out += L",";
+        out += list[i];
     }
+    return out;
+}
+
+std::vector<std::wstring> SplitCommaList(const std::wstring& raw) {
+    std::vector<std::wstring> out;
+    std::wstringstream ss(raw);
+    std::wstring item;
+    while (std::getline(ss, item, L',')) {
+        std::wstring t = ToLower(Trim(item));
+        if (!t.empty()) out.push_back(t);
+    }
+    return out;
+}
+
+std::wstring PackQuickToggles(const Settings& cur) {
     auto triToStr = [](TriStateMode m) -> const wchar_t* {
         if (m == TriStateMode::On) return L"on";
         if (m == TriStateMode::Off) return L"off";
@@ -2393,40 +2801,135 @@ void SavePersistedHudRuntimeState(const Settings& cur) {
     if (cur.precipitationMode == PrecipMode::Off) precipStr = L"off";
     else if (cur.precipitationMode != PrecipMode::Auto) precipStr = ToLower(PrecipKindToLabel(PrecipModeToKind(cur.precipitationMode)));
 
-    std::wstring packed =
-        std::wstring(triToStr(cur.cloudsMode)) + L"|" +
-        (cur.topCloudCoverEnabled ? L"1" : L"0") + L"|" +
-        (cur.skyAmbientTintEnabled ? L"1" : L"0") + L"|" +
-        triToStr(cur.sunMode) + L"|" +
-        triToStr(cur.moonMode) + L"|" +
-        (cur.celestialInFrontOfClouds ? L"1" : L"0") + L"|" +
-        precipStr + L"|" +
-        dirStr + L"|" +
-        (cur.precipSpeedMode == PrecipSpeedMode::Custom ? L"custom" : L"auto") + L"|" +
-        (cur.windowBounceEnabled ? L"1" : L"0") + L"|" +
-        triToStr(cur.effectDust) + L"|" +
-        triToStr(cur.effectFog) + L"|" +
-        triToStr(cur.effectSmog) + L"|" +
-        triToStr(cur.effectThunderstorm) + L"|" +
-        triToStr(cur.effectAurora) + L"|" +
-        triToStr(cur.effectMirage) + L"|" +
-        triToStr(cur.effectThermal) + L"|" +
-        triToStr(cur.effectNightStars) + L"|" +
-        triToStr(cur.effectAirQuality) + L"|" +
-        triToStr(cur.effectPollen) + L"|" +
-        perfStr + L"|" +
-        tierToStr(cur.perfClouds) + L"|" +
-        tierToStr(cur.perfCelestial) + L"|" +
-        tierToStr(cur.perfPrecip) + L"|" +
-        tierToStr(cur.perfEffects);
-    WritePersistedStringValue(L"hud_quickToggles", packed);
+    return std::wstring(triToStr(cur.cloudsMode)) + L"|" +
+           (cur.topCloudCoverEnabled ? L"1" : L"0") + L"|" +
+           (cur.skyAmbientTintEnabled ? L"1" : L"0") + L"|" +
+           triToStr(cur.sunMode) + L"|" +
+           triToStr(cur.moonMode) + L"|" +
+           (cur.celestialInFrontOfClouds ? L"1" : L"0") + L"|" +
+           precipStr + L"|" +
+           dirStr + L"|" +
+           (cur.precipSpeedMode == PrecipSpeedMode::Custom ? L"custom" : L"auto") + L"|" +
+           (cur.windowBounceEnabled ? L"1" : L"0") + L"|" +
+           triToStr(cur.effectDust) + L"|" +
+           triToStr(cur.effectFogForecast) + L"|" +
+           triToStr(cur.effectFogAlgo) + L"|" +
+           triToStr(cur.effectSmog) + L"|" +
+           triToStr(cur.effectThunderstorm) + L"|" +
+           triToStr(cur.effectAurora) + L"|" +
+           triToStr(cur.effectMirage) + L"|" +
+           triToStr(cur.effectThermal) + L"|" +
+           triToStr(cur.effectNightStars) + L"|" +
+           triToStr(cur.effectAirQuality) + L"|" +
+           triToStr(cur.effectPollen) + L"|" +
+           perfStr + L"|" +
+           tierToStr(cur.perfClouds) + L"|" +
+           tierToStr(cur.perfCelestial) + L"|" +
+           tierToStr(cur.perfPrecip) + L"|" +
+           tierToStr(cur.perfEffects);
 }
 
-void ApplyPersistedHudRuntimeState(Settings& dst, bool isInitialLoad) {
-    std::wstring persistedAstro = ToLower(ReadPersistedStringValue(L"hud_astroPrimarySource"));
-    if (!persistedAstro.empty()) {
-        dst.astroPrimarySource = persistedAstro;
+void UnpackQuickToggles(const std::wstring& packed, Settings& dst) {
+    if (packed.empty()) return;
+    std::vector<std::wstring> tok;
+    std::wstringstream ss(packed);
+    std::wstring item;
+    while (std::getline(ss, item, L'|')) tok.push_back(Trim(item));
+    if (tok.size() < 26) return;
+
+    dst.cloudsMode = ParseTriState(tok[0]);
+    dst.topCloudCoverEnabled = (tok[1] == L"1");
+    dst.skyAmbientTintEnabled = (tok[2] == L"1");
+    dst.sunMode = ParseTriState(tok[3]);
+    dst.moonMode = ParseTriState(tok[4]);
+    dst.celestialInFrontOfClouds = (tok[5] == L"1");
+    dst.precipitationMode = ParsePrecipMode(tok[6]);
+    dst.precipFallDirection = ParseFallDir(tok[7]);
+    dst.precipSpeedMode = ParsePrecipSpeedMode(tok[8]);
+    dst.windowBounceEnabled = (tok[9] == L"1");
+    dst.effectDust = ParseTriState(tok[10]);
+    dst.effectFogForecast = ParseTriState(tok[11]);
+    dst.effectFogAlgo = ParseTriState(tok[12]);
+    dst.effectSmog = ParseTriState(tok[13]);
+    dst.effectThunderstorm = ParseTriState(tok[14]);
+    dst.effectAurora = ParseTriState(tok[15]);
+    dst.effectMirage = ParseTriState(tok[16]);
+    dst.effectThermal = ParseTriState(tok[17]);
+    dst.effectNightStars = ParseTriState(tok[18]);
+    dst.effectAirQuality = ParseTriState(tok[19]);
+    dst.effectPollen = ParseTriState(tok[20]);
+    dst.performanceMode = ParsePerformanceMode(tok[21]);
+    dst.perfClouds = ParseQualityTier(tok[22]);
+    dst.perfCelestial = ParseQualityTier(tok[23]);
+    dst.perfPrecip = ParseQualityTier(tok[24]);
+    dst.perfEffects = ParseQualityTier(tok[25]);
+}
+
+void SavePersistedHudRuntimeState(const Settings& cur) {
+    WritePersistedStringValue(L"hud_astroPrimarySource", cur.astroPrimarySource);
+    WritePersistedStringValue(L"hud_primarySource", cur.primarySource);
+    WritePersistedStringValue(L"hud_meteoOrder", JoinCommaList(cur.meteoOrder));
+    WritePersistedStringValue(L"hud_astroOrder", JoinCommaList(cur.astroOrder));
+    std::vector<std::wstring> disVec(cur.disabledProviders.begin(), cur.disabledProviders.end());
+    WritePersistedStringValue(L"hud_disabledProviders", JoinCommaList(disVec));
+
+    if (cur.hasCustomBtnPos) {
+        wchar_t posBuf[64] = {};
+        swprintf_s(posBuf, L"%.4f/%.4f", cur.hudBtnRelX, cur.hudBtnRelY);
+        std::wstring posStr(posBuf);
+        for (wchar_t& c : posStr) {
+            if (c == L',') c = L'.';
+        }
+        WritePersistedStringValue(L"hud_btnRelPos", posStr);
+    } else {
+        WritePersistedStringValue(L"hud_btnRelPos", L"");
     }
+
+    WritePersistedStringValue(L"hud_quickToggles", PackQuickToggles(cur));
+}
+
+void ClearPersistedHudRuntimeState() {
+    WritePersistedStringValue(L"hud_astroPrimarySource", L"");
+    WritePersistedStringValue(L"hud_primarySource", L"");
+    WritePersistedStringValue(L"hud_basePrimarySource", L"");
+    WritePersistedStringValue(L"hud_meteoOrder", L"");
+    WritePersistedStringValue(L"hud_astroOrder", L"");
+    WritePersistedStringValue(L"hud_disabledProviders", L"");
+    WritePersistedStringValue(L"hud_btnRelPos", L"");
+    WritePersistedStringValue(L"hud_quickToggles", L"");
+    WritePersistedStringValue(L"hud_baseQuickToggles", L"");
+}
+
+void ApplyPersistedHudRuntimeState(Settings& dst, bool /*isInitialLoad*/) {
+    std::wstring settingsPrimary = dst.primarySource;
+    std::wstring settingsQuick = PackQuickToggles(dst);
+
+    std::wstring persistedAstro = ToLower(ReadPersistedStringValue(L"hud_astroPrimarySource"));
+    if (!persistedAstro.empty()) dst.astroPrimarySource = persistedAstro;
+
+    auto mergeOrder = [](const std::wstring& raw, std::vector<std::wstring>& target) {
+        std::vector<std::wstring> saved = SplitCommaList(raw);
+        if (saved.empty()) return;
+        std::vector<std::wstring> merged;
+        for (const auto& s : saved) {
+            if (std::find(target.begin(), target.end(), s) != target.end() &&
+                std::find(merged.begin(), merged.end(), s) == merged.end()) {
+                merged.push_back(s);
+            }
+        }
+        for (const auto& d : target) {
+            if (std::find(merged.begin(), merged.end(), d) == merged.end()) {
+                merged.push_back(d);
+            }
+        }
+        target = std::move(merged);
+    };
+    mergeOrder(ReadPersistedStringValue(L"hud_meteoOrder"), dst.meteoOrder);
+    mergeOrder(ReadPersistedStringValue(L"hud_astroOrder"), dst.astroOrder);
+
+    std::vector<std::wstring> disList = SplitCommaList(ReadPersistedStringValue(L"hud_disabledProviders"));
+    dst.disabledProviders.clear();
+    for (const auto& d : disList) dst.disabledProviders.insert(d);
 
     std::wstring persistedPos = ReadPersistedStringValue(L"hud_btnRelPos");
     size_t slash = persistedPos.find(L'/');
@@ -2442,49 +2945,29 @@ void ApplyPersistedHudRuntimeState(Settings& dst, bool isInitialLoad) {
         }
     }
 
-    if (!isInitialLoad) return;
-
+    // Settings-page primarySource always wins when changed (or when set to "off").
+    // HUD primarySource is restored only if the settings-page value has not changed since last save.
+    std::wstring basePrimary = ToLower(ReadPersistedStringValue(L"hud_basePrimarySource"));
     std::wstring persistedPrimary = ToLower(ReadPersistedStringValue(L"hud_primarySource"));
-    if (!persistedPrimary.empty()) {
+    if (settingsPrimary != L"off" && !basePrimary.empty() && basePrimary == settingsPrimary && !persistedPrimary.empty()) {
         dst.primarySource = persistedPrimary;
+    } else {
+        WritePersistedStringValue(L"hud_basePrimarySource", settingsPrimary);
+        WritePersistedStringValue(L"hud_primarySource", settingsPrimary);
     }
 
-    std::wstring packed = ReadPersistedStringValue(L"hud_quickToggles");
-    if (packed.empty()) return;
-    std::vector<std::wstring> tok;
-    std::wstringstream ss(packed);
-    std::wstring item;
-    while (std::getline(ss, item, L'|')) tok.push_back(Trim(item));
-    if (tok.size() < 25) return;
-
-    dst.cloudsMode = ParseTriState(tok[0]);
-    dst.topCloudCoverEnabled = (tok[1] == L"1");
-    dst.skyAmbientTintEnabled = (tok[2] == L"1");
-    dst.sunMode = ParseTriState(tok[3]);
-    dst.moonMode = ParseTriState(tok[4]);
-    dst.celestialInFrontOfClouds = (tok[5] == L"1");
-    dst.precipitationMode = ParsePrecipMode(tok[6]);
-    dst.precipFallDirection = ParseFallDir(tok[7]);
-    dst.precipSpeedMode = ParsePrecipSpeedMode(tok[8]);
-    dst.windowBounceEnabled = (tok[9] == L"1");
-    dst.effectDust = ParseTriState(tok[10]);
-    dst.effectFog = ParseTriState(tok[11]);
-    dst.effectSmog = ParseTriState(tok[12]);
-    dst.effectThunderstorm = ParseTriState(tok[13]);
-    dst.effectAurora = ParseTriState(tok[14]);
-    dst.effectMirage = ParseTriState(tok[15]);
-    dst.effectThermal = ParseTriState(tok[16]);
-    dst.effectNightStars = ParseTriState(tok[17]);
-    dst.effectAirQuality = ParseTriState(tok[18]);
-    dst.effectPollen = ParseTriState(tok[19]);
-    dst.performanceMode = ParsePerformanceMode(tok[20]);
-    dst.perfClouds = ParseQualityTier(tok[21]);
-    dst.perfCelestial = ParseQualityTier(tok[22]);
-    dst.perfPrecip = ParseQualityTier(tok[23]);
-    dst.perfEffects = ParseQualityTier(tok[24]);
+    // Apply HUD quick toggles only if the settings-page quick toggles have not changed since last save.
+    std::wstring baseQuick = ReadPersistedStringValue(L"hud_baseQuickToggles");
+    std::wstring persistedQuick = ReadPersistedStringValue(L"hud_quickToggles");
+    if (!baseQuick.empty() && baseQuick == settingsQuick && !persistedQuick.empty()) {
+        UnpackQuickToggles(persistedQuick, dst);
+    } else {
+        WritePersistedStringValue(L"hud_baseQuickToggles", settingsQuick);
+        WritePersistedStringValue(L"hud_quickToggles", settingsQuick);
+    }
 }
 
-void LoadSettingsFromWh(bool isInitialLoad = false) {
+void LoadSettingsFromWh(bool isInitialLoad = false, bool skipPersisted = false) {
     Settings next;
     auto readStr = [](LPCWSTR name, const std::wstring& defVal) -> std::wstring {
         WindhawkUtils::StringSetting raw(Wh_GetStringSetting(name));
@@ -2493,6 +2976,11 @@ void LoadSettingsFromWh(bool isInitialLoad = false) {
     };
 
     next.hudWidgetMode = ParseHudWidgetMode(readStr(L"forecastHudMode", L"full_screen_button"));
+    next.monitorsClouds = ParseMonitorScope(readStr(L"monitorsClouds", L"primary"));
+    next.monitorsCelestial = ParseMonitorScope(readStr(L"monitorsCelestial", L"primary"));
+    next.monitorsPrecip = ParseMonitorScope(readStr(L"monitorsPrecip", L"primary"));
+    next.monitorsEffects = ParseMonitorScope(readStr(L"monitorsEffects", L"primary"));
+    next.useAlgorithmicEstimates = Wh_GetIntSetting(L"useAlgorithmicEstimates") != 0;
     next.windowBounceEnabled = Wh_GetIntSetting(L"windowBounceEnabled") != 0;
     next.layerAttachMode = ToLower(Trim(readStr(L"layerAttachMode", L"auto")));
     next.performanceMode = ParsePerformanceMode(readStr(L"performanceMode", L"high"));
@@ -2504,7 +2992,6 @@ void LoadSettingsFromWh(bool isInitialLoad = false) {
     next.bottomBoundaryMode = ToLower(Trim(readStr(L"bottomBoundaryMode", L"above_taskbar")));
     ParseScreenInsetsString(readStr(L"screenInsetsPx", L"0/0/10/0"),
                             next.topInsetPx, next.rightInsetPx, next.bottomInsetPx, next.leftInsetPx);
-    next.multiMonitorMode = ToLower(Trim(readStr(L"multiMonitorMode", L"primary")));
     int fpsRaw = Wh_GetIntSetting(L"targetFps");
     next.targetFps = (fpsRaw == 30 || fpsRaw == 60) ? fpsRaw : 60;
     next.pauseOnFullscreen = Wh_GetIntSetting(L"pauseOnFullscreen") != 0;
@@ -2552,7 +3039,6 @@ void LoadSettingsFromWh(bool isInitialLoad = false) {
     next.topCloudCoverEnabled = Wh_GetIntSetting(L"topCloudCoverEnabled") != 0;
     next.skyAmbientTintEnabled = Wh_GetIntSetting(L"skyAmbientTintEnabled") != 0;
     next.skyAmbientTintOpacity = ParseIntRangeOrDefault(Wh_GetIntSetting(L"skyAmbientTintOpacity"), 0, 50, 15);
-    next.celestialMonitorMode = ParseCelestialMonitorMode(readStr(L"celestialMonitorMode", L"primary"));
     next.celestialTimelineMode = ParseCelestialTimeline(readStr(L"celestialTimelineMode", L"auto_forecast"));
     ParsePairTimeHhMmOrDefault(readStr(L"customSunTimes", L"06:30/18:30"), 6.5, 18.5, next.customSunriseHour, next.customSunsetHour);
     ParsePairTimeHhMmOrDefault(readStr(L"customMoonTimes", L"20:00/07:00"), 20.0, 7.0, next.customMoonriseHour, next.customMoonsetHour);
@@ -2576,8 +3062,9 @@ void LoadSettingsFromWh(bool isInitialLoad = false) {
     next.precipIntensity = SanitizePercent(Wh_GetIntSetting(L"precipIntensity"));
 
     next.effectsIntensity = SanitizePercent(Wh_GetIntSetting(L"effectsIntensity"));
+    next.effectFogForecast = ParseTriState(readStr(L"effectFogForecast", L"auto"));
+    next.effectFogAlgo = ParseTriState(readStr(L"effectFogAlgo", L"auto"));
     next.effectDust = ParseTriState(readStr(L"effectDust", L"auto"));
-    next.effectFog = ParseTriState(readStr(L"effectFog", L"auto"));
     next.effectSmog = ParseTriState(readStr(L"effectSmog", L"auto"));
     next.effectThunderstorm = ParseTriState(readStr(L"effectThunderstorm", L"auto"));
     next.effectAurora = ParseTriState(readStr(L"effectAurora", L"auto"));
@@ -2596,27 +3083,33 @@ void LoadSettingsFromWh(bool isInitialLoad = false) {
     }
     TryParseHexColorStrict(readStr(L"colorHudText", L"#F2F6FC"), 0.96f, next.colorHudText);
 
-    ApplyPersistedHudRuntimeState(next, isInitialLoad);
-    if (!isInitialLoad) {
-        SavePersistedHudRuntimeState(next);
+    if (!skipPersisted) {
+        ApplyPersistedHudRuntimeState(next, isInitialLoad);
+    } else {
+        WritePersistedStringValue(L"hud_basePrimarySource", next.primarySource);
+        WritePersistedStringValue(L"hud_baseQuickToggles", PackQuickToggles(next));
     }
 
     bool wakeWeather = false;
     {
         std::lock_guard<std::mutex> lock(g_mutex);
-        if (!isInitialLoad && !g_settings.astroPrimarySource.empty()) {
-            next.astroPrimarySource = g_settings.astroPrimarySource;
-        }
-        if (!isInitialLoad && g_settings.hasCustomBtnPos) {
-            next.hasCustomBtnPos = true;
-            next.hudBtnRelX = g_settings.hudBtnRelX;
-            next.hudBtnRelY = g_settings.hudBtnRelY;
+        if (!isInitialLoad && !skipPersisted) {
+            if (!g_settings.astroPrimarySource.empty()) next.astroPrimarySource = g_settings.astroPrimarySource;
+            if (g_settings.hasCustomBtnPos) {
+                next.hasCustomBtnPos = true;
+                next.hudBtnRelX = g_settings.hudBtnRelX;
+                next.hudBtnRelY = g_settings.hudBtnRelY;
+            }
+            next.meteoOrder = g_settings.meteoOrder;
+            next.astroOrder = g_settings.astroOrder;
+            next.disabledProviders = g_settings.disabledProviders;
         }
         bool coordsChanged = next.hasValidCoords &&
                              (!g_settings.hasValidCoords ||
                               std::abs(next.latitude - g_lastFetchedLat) > 1e-6 ||
                               std::abs(next.longitude - g_lastFetchedLon) > 1e-6);
-        bool feedConfigChanged = (next.primarySource != g_lastFetchedSource) ||
+        bool feedConfigChanged = skipPersisted ||
+                                 (next.primarySource != g_lastFetchedSource) ||
                                  (next.astroPrimarySource != g_lastFetchedAstroSource) ||
                                  (next.nasaApiKey != g_settings.nasaApiKey) ||
                                  (next.customApiUrl != g_settings.customApiUrl) ||
@@ -2635,6 +3128,7 @@ void LoadSettingsFromWh(bool isInitialLoad = false) {
         }
         g_settings = next;
     }
+    g_geometryDirty.store(true);
     if (wakeWeather && g_weatherWakeEvent) {
         SetEvent(g_weatherWakeEvent);
     }
@@ -2653,6 +3147,31 @@ void ApplyRuntimeButtonPosition(float cx, float cy) {
         snapshot = g_settings;
     }
     SavePersistedHudRuntimeState(snapshot);
+}
+
+void ReorderProvider(bool isAstro, int fromIdx, int toIdx) {
+    if (fromIdx == toIdx || fromIdx < 0 || toIdx < 0) return;
+    Settings snapshot;
+    bool changed = false;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        auto& list = isAstro ? g_settings.astroOrder : g_settings.meteoOrder;
+        if (fromIdx >= static_cast<int>(list.size()) || toIdx >= static_cast<int>(list.size())) return;
+        std::wstring item = list[fromIdx];
+        list.erase(list.begin() + fromIdx);
+        list.insert(list.begin() + toIdx, item);
+        if (toIdx == 0) {
+            if (isAstro) g_settings.astroPrimarySource = item;
+            else g_settings.primarySource = item;
+        }
+        g_forecastDirty = true;
+        snapshot = g_settings;
+        changed = true;
+    }
+    if (changed) {
+        SavePersistedHudRuntimeState(snapshot);
+        if (g_weatherWakeEvent) SetEvent(g_weatherWakeEvent);
+    }
 }
 
 void ToggleExclusiveSection(ExpandedSection sec) {
@@ -2675,27 +3194,23 @@ QualityTier NextQualityTier(QualityTier t) {
 }
 
 void CycleSettingOption(const std::wstring& actionId) {
-    if (actionId == L"cat_meteo") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_hudCategory = HudCategory::Meteo;
-        g_hudSettingsView = false;
-        g_hudSourcesView = false;
-        g_nowDetail = DetailWidgetKind::None;
-        g_hoursDetail = DetailWidgetKind::None;
-        g_daysDetail = DetailWidgetKind::None;
-        g_astroDetail = DetailWidgetKind::None;
-        g_hudScrollPx = 0;
+    if (actionId == L"reset_hud_defaults") {
+        ClearPersistedHudRuntimeState();
+        LoadSettingsFromWh(false, true);
         return;
     }
-    if (actionId == L"cat_astro") {
+    if (actionId == L"cat_meteo" || actionId == L"cat_astro" || actionId == L"cat_actio") {
         std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_hudCategory = HudCategory::Astro;
+        g_hudCategory = (actionId == L"cat_meteo")
+            ? HudCategory::Meteo
+            : ((actionId == L"cat_astro") ? HudCategory::Astro : HudCategory::Actio);
         g_hudSettingsView = false;
         g_hudSourcesView = false;
         g_nowDetail = DetailWidgetKind::None;
         g_hoursDetail = DetailWidgetKind::None;
         g_daysDetail = DetailWidgetKind::None;
         g_astroDetail = DetailWidgetKind::None;
+        g_actioDetail = DetailWidgetKind::None;
         g_hudScrollPx = 0;
         return;
     }
@@ -2744,49 +3259,21 @@ void CycleSettingOption(const std::wstring& actionId) {
     if (actionId == L"toggle_astro_detail_moon")  { ToggleDetailWidget(g_astroDetail, DetailWidgetKind::AstroMoon); return; }
     if (actionId == L"toggle_astro_detail_uvemi") { ToggleDetailWidget(g_astroDetail, DetailWidgetKind::AstroUvEmi); return; }
 
+    if (actionId == L"toggle_actio_detail_health")   { ToggleDetailWidget(g_actioDetail, DetailWidgetKind::ActioHealth); return; }
+    if (actionId == L"toggle_actio_detail_outdoor")  { ToggleDetailWidget(g_actioDetail, DetailWidgetKind::ActioOutdoor); return; }
+    if (actionId == L"toggle_actio_detail_clothing") { ToggleDetailWidget(g_actioDetail, DetailWidgetKind::ActioClothing); return; }
+
     if (actionId == L"toggle_hours_detail_1") { ToggleDetailWidget(g_hoursDetail, DetailWidgetKind::WeatherAll); return; }
     if (actionId == L"toggle_days_detail_1")  { ToggleDetailWidget(g_daysDetail,  DetailWidgetKind::WeatherAll); return; }
 
-    if (actionId == L"hours_page_prev") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_hoursPage = std::max(0, g_hoursPage - 1);
-        return;
-    }
-    if (actionId == L"hours_page_next") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_hoursPage = std::min(2, g_hoursPage + 1);
-        return;
-    }
-    if (actionId == L"days_page_prev") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_daysPage = std::max(0, g_daysPage - 1);
-        return;
-    }
-    if (actionId == L"days_page_next") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_daysPage = g_daysPage + 1;
-        return;
-    }
-    if (actionId == L"settings_meteo_prev") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_settingsMeteoPage = (g_settingsMeteoPage + 2) % 3;
-        return;
-    }
-    if (actionId == L"settings_meteo_next") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_settingsMeteoPage = (g_settingsMeteoPage + 1) % 3;
-        return;
-    }
-    if (actionId == L"settings_astro_prev") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_settingsAstroPage = (g_settingsAstroPage + 2) % 3;
-        return;
-    }
-    if (actionId == L"settings_astro_next") {
-        std::lock_guard<std::mutex> lock(g_hudUiMutex);
-        g_settingsAstroPage = (g_settingsAstroPage + 1) % 3;
-        return;
-    }
+    if (actionId == L"hours_page_prev") { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_hoursPage = std::max(0, g_hoursPage - 1); return; }
+    if (actionId == L"hours_page_next") { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_hoursPage = std::min(2, g_hoursPage + 1); return; }
+    if (actionId == L"days_page_prev")  { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_daysPage = std::max(0, g_daysPage - 1); return; }
+    if (actionId == L"days_page_next")  { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_daysPage = g_daysPage + 1; return; }
+    if (actionId == L"settings_meteo_prev") { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_settingsMeteoPage = (g_settingsMeteoPage + 2) % 3; return; }
+    if (actionId == L"settings_meteo_next") { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_settingsMeteoPage = (g_settingsMeteoPage + 1) % 3; return; }
+    if (actionId == L"settings_astro_prev") { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_settingsAstroPage = (g_settingsAstroPage + 2) % 3; return; }
+    if (actionId == L"settings_astro_next") { std::lock_guard<std::mutex> lock(g_hudUiMutex); g_settingsAstroPage = (g_settingsAstroPage + 1) % 3; return; }
 
     if (actionId == L"toggle_hud_settings_view") {
         std::lock_guard<std::mutex> lock(g_hudUiMutex);
@@ -2812,13 +3299,22 @@ void CycleSettingOption(const std::wstring& actionId) {
     {
         std::lock_guard<std::mutex> lock(g_mutex);
         Settings& cur = g_settings;
-        if (actionId.rfind(L"set_meteo_src_", 0) == 0) {
+        if (actionId.rfind(L"toggle_src_", 0) == 0) {
+            std::wstring sId = actionId.substr(11);
+            if (cur.disabledProviders.count(sId) > 0) cur.disabledProviders.erase(sId);
+            else cur.disabledProviders.insert(sId);
+            g_forecastDirty = true;
+            wakeWeather = true;
+            shouldPersist = true;
+        } else if (actionId.rfind(L"set_meteo_src_", 0) == 0) {
             cur.primarySource = actionId.substr(14);
+            cur.disabledProviders.erase(cur.primarySource);
             g_forecastDirty = true;
             wakeWeather = true;
             shouldPersist = true;
         } else if (actionId.rfind(L"set_astro_src_", 0) == 0) {
             cur.astroPrimarySource = actionId.substr(14);
+            cur.disabledProviders.erase(cur.astroPrimarySource);
             g_forecastDirty = true;
             wakeWeather = true;
             shouldPersist = true;
@@ -2846,10 +3342,11 @@ void CycleSettingOption(const std::wstring& actionId) {
             cur.perfEffects = NextQualityTier(cur.perfEffects);
             shouldPersist = true;
         } else if (actionId == L"forecast_refresh") {
-            if (HasAnyForecastConsumer(cur)) {
-                g_forecastDirty = true;
-                wakeWeather = true;
-            }
+            g_forecastDirty = true;
+            wakeWeather = true;
+            Wh_Log(L"SYNC requested: primary=%s, astro=%s, coordsValid=%d",
+                   cur.primarySource.c_str(), cur.astroPrimarySource.c_str(),
+                   cur.hasValidCoords ? 1 : 0);
         } else if (actionId == L"forecast_reset") {
             g_forecast = ForecastSnapshot{};
             g_lastFetchedSource.clear();
@@ -2905,49 +3402,26 @@ void CycleSettingOption(const std::wstring& actionId) {
         } else if (actionId == L"toggle_window_bounce") {
             cur.windowBounceEnabled = !cur.windowBounceEnabled;
             shouldPersist = true;
-        } else if (actionId == L"cycle_fx_dust") {
-            cur.effectDust = nextTri(cur.effectDust);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_fog") {
-            cur.effectFog = nextTri(cur.effectFog);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_smog") {
-            cur.effectSmog = nextTri(cur.effectSmog);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_storm") {
-            cur.effectThunderstorm = nextTri(cur.effectThunderstorm);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_aurora") {
-            cur.effectAurora = nextTri(cur.effectAurora);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_mirage") {
-            cur.effectMirage = nextTri(cur.effectMirage);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_thermal") {
-            cur.effectThermal = nextTri(cur.effectThermal);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_stars") {
-            cur.effectNightStars = nextTri(cur.effectNightStars);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_aq") {
-            cur.effectAirQuality = nextTri(cur.effectAirQuality);
-            shouldPersist = true;
-        } else if (actionId == L"cycle_fx_pollen") {
-            cur.effectPollen = nextTri(cur.effectPollen);
-            shouldPersist = true;
-        }
+        } else if (actionId == L"cycle_fx_fog_forecast") { cur.effectFogForecast = nextTri(cur.effectFogForecast); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_fog_algo") { cur.effectFogAlgo = nextTri(cur.effectFogAlgo); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_dust") { cur.effectDust = nextTri(cur.effectDust); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_smog") { cur.effectSmog = nextTri(cur.effectSmog); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_storm") { cur.effectThunderstorm = nextTri(cur.effectThunderstorm); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_aurora") { cur.effectAurora = nextTri(cur.effectAurora); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_mirage") { cur.effectMirage = nextTri(cur.effectMirage); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_thermal") { cur.effectThermal = nextTri(cur.effectThermal); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_stars") { cur.effectNightStars = nextTri(cur.effectNightStars); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_aq") { cur.effectAirQuality = nextTri(cur.effectAirQuality); shouldPersist = true; }
+        else if (actionId == L"cycle_fx_pollen") { cur.effectPollen = nextTri(cur.effectPollen); shouldPersist = true; }
+
         if (shouldPersist) persistedCopy = cur;
     }
-    if (shouldPersist) {
-        SavePersistedHudRuntimeState(persistedCopy);
-    }
-    if (wakeWeather && g_weatherWakeEvent) {
-        SetEvent(g_weatherWakeEvent);
-    }
+    if (shouldPersist) SavePersistedHudRuntimeState(persistedCopy);
+    if (wakeWeather && g_weatherWakeEvent) SetEvent(g_weatherWakeEvent);
 }
 
 std::string HttpGetUtf8(const std::wstring& url,
-                        const std::wstring& userAgent = L"WindhawkWeatherOverlay/3.2.9") {
+                        const std::wstring& userAgent = L"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36") {
     URL_COMPONENTSW parts = {};
     parts.dwStructSize = sizeof(parts);
     wchar_t host[256] = {};
@@ -3049,19 +3523,21 @@ void StampForecastUpdateTime(ForecastSnapshot& snap) {
 }
 
 void ApplyForecastMetrics(int code, double windKmh, double /*windGustsKmh*/, double tempC, double apparentTempC,
-                          double humidityPct, int cloudCover, double visibilityM, double precipMm,
+                          double humidityPct, double dewPointC, int cloudCover, double visibilityM, double precipMm,
                           double aqiVal, double pm25Val, double pollenMax, bool isDay,
+                          double latDeg, bool hasSpaceWeather, double flareKpEst,
                           PrecipKind& outPrecipKind, GeneralEffectsState& fx) {
     fx = GeneralEffectsState{};
     bool isStormCode = (code == 95 || code == 96 || code == 99);
     bool isFogCode = (code == 45 || code == 48);
 
-    if (isFogCode || (humidityPct >= 92.0 && visibilityM > 0.0 && visibilityM < 3500.0)) {
-        fx.fog = true;
-    }
+    fx.fogForecast = isFogCode;
+    bool algoFogCond = (humidityPct >= 92.0 && visibilityM > 0.0 && visibilityM < 3500.0) ||
+                       (tempC - dewPointC <= 1.5 && humidityPct >= 90.0);
+    fx.fogAlgo = (!fx.fogForecast && algoFogCond);
 
     outPrecipKind = DetectPrecipKindFromForecast(code, precipMm, windKmh, tempC);
-    if (code == 95 || code == 96 || code == 99) {
+    if (isStormCode) {
         fx.thunderstorm = true;
     }
 
@@ -3076,10 +3552,14 @@ void ApplyForecastMetrics(int code, double windKmh, double /*windGustsKmh*/, dou
         fx.mirage = true;
     }
     if (!isDay && !hasPrecip && !isStormCode && cloudCover <= 35) {
-        fx.aurora = true;
         fx.nightStars = true;
-    } else if (!isDay && !hasPrecip && cloudCover <= 25) {
-        fx.nightStars = true;
+        double absLat = std::abs(latDeg);
+        if (hasSpaceWeather &&
+            ((absLat >= 60.0 && flareKpEst >= 3.0) ||
+             (absLat >= 50.0 && flareKpEst >= 5.0) ||
+             (absLat >= 40.0 && flareKpEst >= 7.0))) {
+            fx.aurora = true;
+        }
     }
     if (tempC <= 0.0) {
         fx.frost = true;
@@ -3094,7 +3574,7 @@ void ApplyForecastMetrics(int code, double windKmh, double /*windGustsKmh*/, dou
     }
 }
 
-void FinalizeParsedForecast(ForecastSnapshot& snap, const std::wstring& srcLabel) {
+void FinalizeParsedForecast(ForecastSnapshot& snap, const std::wstring& srcLabel, double latDeg = 0.0) {
     if (snap.precipMm <= 0.0 && snap.weatherCode > 0) {
         snap.precipMm = EstimatePrecipMmFromWmo(snap.weatherCode);
     }
@@ -3107,10 +3587,12 @@ void FinalizeParsedForecast(ForecastSnapshot& snap, const std::wstring& srcLabel
     snap.windDirSign = (snap.windSpeedKmh > 0.2) ? WindDegToSign(snap.windDirDeg) : 0;
     ApplyForecastMetrics(
         snap.weatherCode, snap.windSpeedKmh, snap.windGustsKmh,
-        snap.tempC, snap.apparentTempC, snap.humidityPct,
+        snap.tempC, snap.apparentTempC, snap.humidityPct, snap.dewPointC,
         static_cast<int>(snap.cloudCoverPct), snap.visibilityM,
         snap.precipMm, snap.aqiValue, snap.pm25Value,
-        snap.pollenMaxValue, snap.isDay, snap.precipKind, snap.effects);
+        snap.pollenMaxValue, snap.isDay,
+        latDeg, snap.hasSpaceWeather, snap.flareKpEst,
+        snap.precipKind, snap.effects);
     snap.valid = snap.mTemp.available || snap.mCondition.available || snap.mSunTimes.available ||
                  snap.mNeo.available || snap.mSpaceWeather.available;
     snap.sourceLabel = srcLabel;
@@ -3140,6 +3622,34 @@ void FinalizeParsedForecast(ForecastSnapshot& snap, const std::wstring& srcLabel
     if (snap.mSpaceWeather.available) StampMetricMeta(snap.mSpaceWeather, true, srcLabel, t);
     if (snap.mHourly.available) StampMetricMeta(snap.mHourly, true, srcLabel, t);
     if (snap.mDaily.available) StampMetricMeta(snap.mDaily, true, srcLabel, t);
+}
+
+int CountAvailableFields(const ForecastSnapshot& s) {
+    int n = 0;
+    if (s.mCondition.available) n++;
+    if (s.mTemp.available) n++;
+    if (s.mTodayMinMax.available) n++;
+    if (s.mFeelsLike.available) n++;
+    if (s.mHumidity.available) n++;
+    if (s.mPressure.available) n++;
+    if (s.mWind.available) n++;
+    if (s.mGusts.available) n++;
+    if (s.mClouds.available) n++;
+    if (s.mPrecip.available) n++;
+    if (s.mUv.available) n++;
+    if (s.mAqi.available) n++;
+    if (s.mPollen.available) n++;
+    if (s.mVisibility.available) n++;
+    if (s.mDewPoint.available) n++;
+    if (s.mDayNight.available) n++;
+    if (s.mSunTimes.available) n++;
+    if (s.mMoonTimes.available) n++;
+    if (s.mGoldenHour.available) n++;
+    if (s.mNeo.available) n++;
+    if (s.mSpaceWeather.available) n++;
+    if (s.mHourly.available) n++;
+    if (s.mDaily.available) n++;
+    return n;
 }
 
 bool ExtractNumberScoped(const std::string& json, size_t scope, const std::string& key, double& val) {
@@ -3285,7 +3795,7 @@ void ParseAirQualityJson(const std::string& json, ForecastSnapshot& outSnap) {
     }
 }
 
-bool ParseWeatherJson(const std::string& json, ForecastSnapshot& outSnap, const std::wstring& srcLabel) {
+bool ParseWeatherJson(const std::string& json, ForecastSnapshot& outSnap, const std::wstring& srcLabel, double latDeg = 0.0) {
     size_t scope = json.find("\"current\":");
     if (scope == std::string::npos) scope = json.find("\"current_weather\":");
     if (scope == std::string::npos) scope = 0;
@@ -3412,7 +3922,7 @@ bool ParseWeatherJson(const std::string& json, ForecastSnapshot& outSnap, const 
             outSnap.precipMm = EstimatePrecipMmFromWmo(outSnap.weatherCode);
             outSnap.mPrecip.available = hasCode;
         }
-        FinalizeParsedForecast(outSnap, srcLabel);
+        FinalizeParsedForecast(outSnap, srcLabel, latDeg);
         return true;
     }
     return false;
@@ -3425,14 +3935,16 @@ int MetNorwaySymbolToWmo(const std::string& sym) {
     if (sym.find("heavyrain") != std::string::npos) return 65;
     if (sym.find("rain") != std::string::npos) return 61;
     if (sym.find("fog") != std::string::npos) return 45;
-    if (sym.find("cloudy") != std::string::npos && sym.find("partly") == std::string::npos) return 3;
     if (sym.find("partlycloudy") != std::string::npos || sym.find("fair") != std::string::npos) return 2;
+    if (sym.find("cloudy") != std::string::npos) return 3;
     if (sym.find("clearsky") != std::string::npos) return 0;
     return 1;
 }
 
-bool ParseMetNorwayJson(const std::string& json, ForecastSnapshot& outSnap) {
-    size_t instantPos = json.find("\"instant\":");
+bool ParseMetNorwayJson(const std::string& json, ForecastSnapshot& outSnap, double latDeg) {
+    size_t tsPos = json.find("\"timeseries\":");
+    if (tsPos == std::string::npos) return false;
+    size_t instantPos = json.find("\"instant\":", tsPos);
     if (instantPos == std::string::npos) return false;
     size_t detailsPos = json.find("\"details\":", instantPos);
     if (detailsPos == std::string::npos) return false;
@@ -3477,6 +3989,13 @@ bool ParseMetNorwayJson(const std::string& json, ForecastSnapshot& outSnap) {
     if (!symCode.empty()) {
         outSnap.weatherCode = MetNorwaySymbolToWmo(symCode);
         outSnap.mCondition.available = true;
+        if (symCode.find("_night") != std::string::npos) {
+            outSnap.isDay = false;
+            outSnap.mDayNight.available = true;
+        } else if (symCode.find("_day") != std::string::npos) {
+            outSnap.isDay = true;
+            outSnap.mDayNight.available = true;
+        }
     } else {
         outSnap.weatherCode = (outSnap.cloudCoverPct >= 80.0) ? 3 : ((outSnap.cloudCoverPct >= 25.0) ? 2 : 0);
         outSnap.mCondition.available = outSnap.mClouds.available;
@@ -3489,9 +4008,121 @@ bool ParseMetNorwayJson(const std::string& json, ForecastSnapshot& outSnap) {
         outSnap.mPrecip.available = true;
     }
 
-    double hr = GetLocalHourFloat();
-    outSnap.isDay = (hr >= 6.0 && hr < 19.0);
-    FinalizeParsedForecast(outSnap, L"Yr.no");
+    // Parse hourly & daily series from Yr.no timeseries so fallback chain always populates Hours & Days
+    outSnap.hourly.clear();
+    outSnap.daily.clear();
+    std::map<std::string, DailyPoint> dayBuckets;
+    std::vector<std::string> dayOrder;
+    const wchar_t* wdays[7] = {L"Sun", L"Mon", L"Tue", L"Wed", L"Thu", L"Fri", L"Sat"};
+
+    size_t scanPos = tsPos;
+    while (true) {
+        size_t tKey = json.find("\"time\":", scanPos);
+        if (tKey == std::string::npos) break;
+        size_t nextTKey = json.find("\"time\":", tKey + 7);
+        size_t segEnd = (nextTKey == std::string::npos) ? json.size() : nextTKey;
+        std::string iso = ExtractJsonStringField(json, tKey, "time");
+        size_t det = json.find("\"details\":", tKey);
+        if (!iso.empty() && det != std::string::npos && det < segEnd) {
+            double hTemp = outSnap.tempC;
+            double hPress = outSnap.pressureHpa;
+            double hWindMs = outSnap.windSpeedKmh / 3.6;
+            double hDir = outSnap.windDirDeg;
+            double hPrec = 0.0;
+            ExtractNumberScoped(json, det, "air_temperature", hTemp);
+            ExtractNumberScoped(json, det, "air_pressure_at_sea_level", hPress);
+            ExtractNumberScoped(json, det, "wind_speed", hWindMs);
+            ExtractNumberScoped(json, det, "wind_from_direction", hDir);
+            size_t pPos = json.find("\"precipitation_amount\"", det);
+            if (pPos != std::string::npos && pPos < segEnd) {
+                ExtractNumberScoped(json, pPos, "precipitation_amount", hPrec);
+            }
+            size_t sPos = json.find("\"symbol_code\"", det);
+            int hCode = outSnap.weatherCode;
+            if (sPos != std::string::npos && sPos < segEnd) {
+                std::string sc = ExtractJsonStringField(json, sPos, "symbol_code");
+                if (!sc.empty()) hCode = MetNorwaySymbolToWmo(sc);
+            }
+
+            bool isUtc = (!iso.empty() && (iso.back() == 'Z' || iso.back() == 'z'));
+            int64_t ep = isUtc ? ParseIsoUtcToEpochSec(iso) : ParseIsoLocalToEpochSec(iso);
+            time_t tt = static_cast<time_t>(ep);
+            tm locTm = {};
+            localtime_s(&locTm, &tt);
+
+            if (outSnap.hourly.size() < 24) {
+                HourlyPoint hp;
+                wchar_t hLbl[16] = {};
+                swprintf_s(hLbl, L"%02d:%02d", locTm.tm_hour, locTm.tm_min);
+                hp.timeLabel = hLbl;
+                hp.hourOfDay = locTm.tm_hour;
+                hp.epochSec = ep;
+                hp.tempC = hTemp;
+                hp.tempMinC = hTemp;
+                hp.tempMaxC = hTemp;
+                hp.precipMm = std::max(0.0, hPrec);
+                hp.windSpeedKmh = std::max(0.0, hWindMs * 3.6);
+                hp.windDirDeg = hDir;
+                hp.pressureHpa = hPress;
+                hp.aqiValue = outSnap.aqiValue;
+                hp.weatherCode = hCode;
+                outSnap.hourly.push_back(hp);
+            }
+
+            if (iso.size() >= 10) {
+                char localDayBuf[16] = {};
+                snprintf(localDayBuf, sizeof(localDayBuf), "%04d-%02d-%02d",
+                         locTm.tm_year + 1900, locTm.tm_mon + 1, locTm.tm_mday);
+                std::string dayKey(localDayBuf);
+                auto it = dayBuckets.find(dayKey);
+                if (it == dayBuckets.end() && dayOrder.size() < 10) {
+                    wchar_t dLbl[24] = {};
+                    swprintf_s(dLbl, L"%s, %d", wdays[std::clamp(locTm.tm_wday, 0, 6)], locTm.tm_mday);
+
+                    DailyPoint dp;
+                    dp.dayLabel = dLbl;
+                    dp.epochSec = ep;
+                    dp.tempMinC = hTemp;
+                    dp.tempMaxC = hTemp;
+                    dp.precipMm = std::max(0.0, hPrec);
+                    dp.windSpeedKmh = std::max(0.0, hWindMs * 3.6);
+                    dp.windDirDeg = hDir;
+                    dp.pressureHpa = hPress;
+                    dp.pressureIsEst = false;
+                    dp.aqiValue = outSnap.aqiValue;
+                    dp.aqiIsEst = true;
+                    dp.weatherCode = hCode;
+                    dayBuckets[dayKey] = dp;
+                    dayOrder.push_back(dayKey);
+                } else if (it != dayBuckets.end()) {
+                    it->second.tempMinC = std::min(it->second.tempMinC, hTemp);
+                    it->second.tempMaxC = std::max(it->second.tempMaxC, hTemp);
+                    it->second.precipMm += std::max(0.0, hPrec);
+                    it->second.windSpeedKmh = std::max(it->second.windSpeedKmh, std::max(0.0, hWindMs * 3.6));
+                }
+            }
+        }
+        if (nextTKey == std::string::npos) break;
+        scanPos = nextTKey;
+    }
+
+    for (const auto& dk : dayOrder) {
+        outSnap.daily.push_back(dayBuckets[dk]);
+    }
+    if (!outSnap.hourly.empty()) outSnap.mHourly.available = true;
+    if (!outSnap.daily.empty()) {
+        outSnap.mDaily.available = true;
+        outSnap.todayMinC = outSnap.daily[0].tempMinC;
+        outSnap.todayMaxC = outSnap.daily[0].tempMaxC;
+        outSnap.hasTodayMinMax = true;
+        outSnap.mTodayMinMax.available = true;
+    }
+
+    if (!outSnap.mDayNight.available) {
+        double hr = GetLocalHourFloat();
+        outSnap.isDay = IsHourInsideWindowStrict(hr, outSnap.sunriseHour, outSnap.sunsetHour, 0.0);
+    }
+    FinalizeParsedForecast(outSnap, L"Yr.no", latDeg);
     return true;
 }
 
@@ -3518,7 +4149,16 @@ double SevenTimerWindSpeedCatToKmh(int cat) {
     return 100.0;
 }
 
-bool ParseSevenTimerJson(const std::string& json, ForecastSnapshot& outSnap) {
+int SevenTimerWeatherToWmo(const std::string& weatherStr) {
+    if (weatherStr.rfind("ts", 0) == 0 || weatherStr.find("tstorm") != std::string::npos) return 95;
+    if (weatherStr.find("snow") != std::string::npos) return 71;
+    if (weatherStr.find("rain") != std::string::npos || weatherStr.find("shower") != std::string::npos) return 61;
+    if (weatherStr.find("pcloudy") != std::string::npos || weatherStr.find("mcloudy") != std::string::npos) return 2;
+    if (weatherStr.find("cloudy") != std::string::npos) return 3;
+    return 0;
+}
+
+bool ParseSevenTimerJson(const std::string& json, ForecastSnapshot& outSnap, double latDeg) {
     size_t seriesPos = json.find("\"dataseries\"");
     if (seriesPos == std::string::npos) return false;
     size_t arrStart = json.find('[', seriesPos);
@@ -3540,6 +4180,7 @@ bool ParseSevenTimerJson(const std::string& json, ForecastSnapshot& outSnap) {
     bool escaped = false;
     size_t itemStart = std::string::npos;
 
+    std::vector<std::string> allItems;
     for (size_t i = arrStart + 1; i < json.size(); ++i) {
         char c = json[i];
         if (escaped) { escaped = false; continue; }
@@ -3553,6 +4194,7 @@ bool ParseSevenTimerJson(const std::string& json, ForecastSnapshot& outSnap) {
             braceDepth--;
             if (braceDepth == 0 && itemStart != std::string::npos) {
                 std::string elem = json.substr(itemStart, i - itemStart + 1);
+                allItems.push_back(elem);
                 double tp = 3.0;
                 if (ExtractNumberScoped(elem, 0, "timepoint", tp)) {
                     double diff = std::abs(tp - elapsedHours);
@@ -3601,19 +4243,98 @@ bool ParseSevenTimerJson(const std::string& json, ForecastSnapshot& outSnap) {
 
     std::string weatherStr = ExtractJsonStringField(bestItem, 0, "weather");
     outSnap.mCondition.available = !weatherStr.empty();
-    if (weatherStr.find("ts") != std::string::npos) outSnap.weatherCode = 95;
-    else if (weatherStr.find("snow") != std::string::npos) outSnap.weatherCode = 71;
-    else if (weatherStr.find("rain") != std::string::npos || weatherStr.find("shower") != std::string::npos) outSnap.weatherCode = 61;
-    else if (weatherStr.find("cloudy") != std::string::npos) outSnap.weatherCode = 3;
-    else if (weatherStr.find("pcloudy") != std::string::npos || weatherStr.find("mcloudy") != std::string::npos) outSnap.weatherCode = 2;
-    else outSnap.weatherCode = 0;
+    outSnap.weatherCode = SevenTimerWeatherToWmo(weatherStr);
     outSnap.isDay = (weatherStr.find("night") == std::string::npos);
     outSnap.mDayNight.available = !weatherStr.empty();
-    FinalizeParsedForecast(outSnap, L"7Timer!");
+
+    // Populate hourly (3h steps) & daily series from 7Timer dataseries
+    outSnap.hourly.clear();
+    outSnap.daily.clear();
+    int64_t nowEp = GetNowEpochSec();
+    const wchar_t* wdays[7] = {L"Sun", L"Mon", L"Tue", L"Wed", L"Thu", L"Fri", L"Sat"};
+    std::map<int, DailyPoint> dayBuckets;
+    for (size_t idx = 0; idx < allItems.size(); ++idx) {
+        const std::string& elem = allItems[idx];
+        double tp = static_cast<double>((idx + 1) * 3);
+        ExtractNumberScoped(elem, 0, "timepoint", tp);
+        double t2m = outSnap.tempC;
+        ExtractNumberScoped(elem, 0, "temp2m", t2m);
+        double wSpd = outSnap.windSpeedKmh;
+        double wDir = outSnap.windDirDeg;
+        size_t wObj = elem.find("\"wind10m\"");
+        if (wObj != std::string::npos) {
+            double sc = 2.0;
+            if (ExtractNumberScoped(elem, wObj, "speed", sc)) wSpd = SevenTimerWindSpeedCatToKmh(static_cast<int>(sc));
+            wDir = SevenTimerDirToDeg(ExtractJsonStringField(elem, wObj, "direction"));
+        }
+        int wCode = SevenTimerWeatherToWmo(ExtractJsonStringField(elem, 0, "weather"));
+        double pEst = EstimatePrecipMmFromWmo(wCode);
+
+        int64_t ep = nowEp + static_cast<int64_t>(std::max(0.0, tp - elapsedHours) * 3600.0);
+        time_t tt = static_cast<time_t>(ep);
+        tm locTm = {};
+        localtime_s(&locTm, &tt);
+
+        if (outSnap.hourly.size() < 24) {
+            wchar_t hLbl[16] = {};
+            swprintf_s(hLbl, L"%02d:00", locTm.tm_hour);
+            HourlyPoint hp;
+            hp.timeLabel = hLbl;
+            hp.hourOfDay = locTm.tm_hour;
+            hp.epochSec = ep;
+            hp.tempC = t2m;
+            hp.tempMinC = t2m;
+            hp.tempMaxC = t2m;
+            hp.precipMm = pEst;
+            hp.windSpeedKmh = wSpd;
+            hp.windDirDeg = wDir;
+            hp.pressureHpa = outSnap.pressureHpa;
+            hp.aqiValue = outSnap.aqiValue;
+            hp.weatherCode = wCode;
+            outSnap.hourly.push_back(hp);
+        }
+
+        int dayKey = locTm.tm_year * 1000 + locTm.tm_yday;
+        auto it = dayBuckets.find(dayKey);
+        if (it == dayBuckets.end() && dayBuckets.size() < 8) {
+            wchar_t dLbl[24] = {};
+            swprintf_s(dLbl, L"%s, %d", wdays[std::clamp(locTm.tm_wday, 0, 6)], locTm.tm_mday);
+            DailyPoint dp;
+            dp.dayLabel = dLbl;
+            dp.epochSec = ep;
+            dp.tempMinC = t2m;
+            dp.tempMaxC = t2m;
+            dp.precipMm = pEst;
+            dp.windSpeedKmh = wSpd;
+            dp.windDirDeg = wDir;
+            dp.pressureHpa = outSnap.pressureHpa;
+            dp.pressureIsEst = true;
+            dp.aqiValue = outSnap.aqiValue;
+            dp.aqiIsEst = true;
+            dp.weatherCode = wCode;
+            dayBuckets[dayKey] = dp;
+        } else if (it != dayBuckets.end()) {
+            it->second.tempMinC = std::min(it->second.tempMinC, t2m);
+            it->second.tempMaxC = std::max(it->second.tempMaxC, t2m);
+            it->second.precipMm += pEst;
+            it->second.windSpeedKmh = std::max(it->second.windSpeedKmh, wSpd);
+        }
+    }
+    for (const auto& kv : dayBuckets) outSnap.daily.push_back(kv.second);
+    if (!outSnap.hourly.empty()) outSnap.mHourly.available = true;
+    if (!outSnap.daily.empty()) {
+        outSnap.mDaily.available = true;
+        outSnap.todayMinC = outSnap.daily[0].tempMinC;
+        outSnap.todayMaxC = outSnap.daily[0].tempMaxC;
+        outSnap.hasTodayMinMax = true;
+        outSnap.mTodayMinMax.available = true;
+    }
+
+    FinalizeParsedForecast(outSnap, L"7Timer!", latDeg);
     return true;
 }
 
-bool ParseWeatherApiJson(const std::string& json, ForecastSnapshot& outSnap) {
+bool ParseWeatherApiJson(const std::string& json, ForecastSnapshot& outSnap, double latDeg) {
     size_t curPos = json.find("\"current\":");
     if (curPos == std::string::npos) return false;
     double tempC = 0.0;
@@ -3711,11 +4432,11 @@ bool ParseWeatherApiJson(const std::string& json, ForecastSnapshot& outSnap) {
 
     outSnap.mCondition.available = true;
     outSnap.weatherCode = (outSnap.precipMm > 0.2) ? 61 : ((outSnap.cloudCoverPct >= 80.0) ? 3 : ((outSnap.cloudCoverPct >= 25.0) ? 2 : 0));
-    FinalizeParsedForecast(outSnap, L"WeatherAPI");
+    FinalizeParsedForecast(outSnap, L"WeatherAPI", latDeg);
     return true;
 }
 
-bool ParseOpenWeatherMapJson(const std::string& json, ForecastSnapshot& outSnap) {
+bool ParseOpenWeatherMapJson(const std::string& json, ForecastSnapshot& outSnap, double latDeg) {
     size_t mainPos = json.find("\"main\":");
     if (mainPos == std::string::npos) return false;
     double tempC = 0.0;
@@ -3781,16 +4502,16 @@ bool ParseOpenWeatherMapJson(const std::string& json, ForecastSnapshot& outSnap)
     }
 
     double hr = GetLocalHourFloat();
-    outSnap.isDay = (hr >= 6.0 && hr < 19.0);
+    outSnap.isDay = IsHourInsideWindowStrict(hr, outSnap.sunriseHour, outSnap.sunsetHour, 0.0);
     outSnap.mCondition.available = true;
     if (snowMm > 0.1) outSnap.weatherCode = 71;
     else if (outSnap.precipMm > 0.1) outSnap.weatherCode = 61;
     else outSnap.weatherCode = (outSnap.cloudCoverPct >= 80.0) ? 3 : ((outSnap.cloudCoverPct >= 25.0) ? 2 : 0);
-    FinalizeParsedForecast(outSnap, L"OWM");
+    FinalizeParsedForecast(outSnap, L"OWM", latDeg);
     return true;
 }
 
-bool ParseVisualCrossingJson(const std::string& json, ForecastSnapshot& outSnap) {
+bool ParseVisualCrossingJson(const std::string& json, ForecastSnapshot& outSnap, double latDeg) {
     size_t curPos = json.find("\"currentConditions\":");
     if (curPos == std::string::npos) curPos = 0;
     double tempC = 0.0;
@@ -3863,14 +4584,15 @@ bool ParseVisualCrossingJson(const std::string& json, ForecastSnapshot& outSnap)
     }
 
     double hr = GetLocalHourFloat();
-    outSnap.isDay = (hr >= 6.0 && hr < 19.0);
+    outSnap.isDay = IsHourInsideWindowStrict(hr, outSnap.sunriseHour, outSnap.sunsetHour, 0.0);
+    if (outSnap.hasSunTimes) outSnap.mDayNight.available = true;
     outSnap.mCondition.available = true;
     outSnap.weatherCode = (outSnap.precipMm > 0.1) ? 61 : ((outSnap.cloudCoverPct >= 80.0) ? 3 : ((outSnap.cloudCoverPct >= 25.0) ? 2 : 0));
-    FinalizeParsedForecast(outSnap, L"VisCross");
+    FinalizeParsedForecast(outSnap, L"VisCross", latDeg);
     return true;
 }
 
-bool ParseTomorrowIoJson(const std::string& json, ForecastSnapshot& outSnap) {
+bool ParseTomorrowIoJson(const std::string& json, ForecastSnapshot& outSnap, double latDeg) {
     size_t valPos = json.find("\"values\":");
     if (valPos == std::string::npos) valPos = 0;
     double tempC = 0.0;
@@ -3937,16 +4659,15 @@ bool ParseTomorrowIoJson(const std::string& json, ForecastSnapshot& outSnap) {
     }
 
     double hr = GetLocalHourFloat();
-    outSnap.isDay = (hr >= 6.0 && hr < 19.0);
+    outSnap.isDay = IsHourInsideWindowStrict(hr, outSnap.sunriseHour, outSnap.sunsetHour, 0.0);
     outSnap.mCondition.available = true;
     outSnap.weatherCode = (outSnap.precipMm > 0.1) ? 61 : ((outSnap.cloudCoverPct >= 80.0) ? 3 : ((outSnap.cloudCoverPct >= 25.0) ? 2 : 0));
-    FinalizeParsedForecast(outSnap, L"Tomorrow");
+    FinalizeParsedForecast(outSnap, L"Tomorrow", latDeg);
     return true;
 }
 
 bool FetchSingleWeatherSource(const std::wstring& src, const Settings& cfg, ForecastSnapshot& outSnap) {
     if (src == L"off" || src == L"auto") return false;
-    const std::wstring amp(1, static_cast<wchar_t>(38));
     std::wstring apiKey = GetProviderApiKey(src, cfg);
 
     if (src == L"custom_api") {
@@ -3961,7 +4682,7 @@ bool FetchSingleWeatherSource(const std::wstring& src, const Settings& cfg, Fore
         }
         resolvedUrl = ReplaceAllSubstrings(resolvedUrl, L"{key}", cfg.customApiKey);
         std::string body = HttpGetUtf8(resolvedUrl);
-        return !body.empty() && ParseWeatherJson(body, outSnap, L"Custom API");
+        return !body.empty() && ParseWeatherJson(body, outSnap, L"Custom API", cfg.latitude);
     }
     if (src == L"local_file") {
         if (cfg.localWeatherPath.empty()) return false;
@@ -3978,15 +4699,15 @@ bool FetchSingleWeatherSource(const std::wstring& src, const Settings& cfg, Fore
             content.resize(read);
         }
         CloseHandle(hFile);
-        return !content.empty() && ParseWeatherJson(content, outSnap, L"Local File");
+        return !content.empty() && ParseWeatherJson(content, outSnap, L"Local File", cfg.latitude);
     }
     if (src == L"nasa_neows") {
         if (apiKey.empty()) return false;
         char dateBuf[16] = {};
         FormatIsoDateUtc(0, dateBuf);
-        std::wstring wDate(dateBuf, dateBuf + strlen(dateBuf));
+        std::wstring wDate(dateBuf, dateBuf + std::strlen(dateBuf));
         std::wstring url = L"https://api.nasa.gov/neo/rest/v1/feed?start_date=" + wDate +
-                           amp + L"end_date=" + wDate + amp + L"api_key=" + apiKey;
+                           L"&end_date=" + wDate + L"&api_key=" + apiKey;
         std::string body = HttpGetUtf8(url);
         return !body.empty() && ParseNasaNeoWsJson(body, outSnap);
     }
@@ -3995,10 +4716,10 @@ bool FetchSingleWeatherSource(const std::wstring& src, const Settings& cfg, Fore
         char endBuf[16] = {};
         FormatIsoDateUtc(-2, startBuf);
         FormatIsoDateUtc(0, endBuf);
-        std::wstring wStart(startBuf, startBuf + strlen(startBuf));
-        std::wstring wEnd(endBuf, endBuf + strlen(endBuf));
+        std::wstring wStart(startBuf, startBuf + std::strlen(startBuf));
+        std::wstring wEnd(endBuf, endBuf + std::strlen(endBuf));
         std::wstring url = L"https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR?startDate=" + wStart +
-                           amp + L"endDate=" + wEnd;
+                           L"&endDate=" + wEnd;
         std::string body = HttpGetUtf8(url);
         return !body.empty() && ParseNasaDonkiJson(body, outSnap);
     }
@@ -4009,214 +4730,149 @@ bool FetchSingleWeatherSource(const std::wstring& src, const Settings& cfg, Fore
 
     if (src == L"sunrise_sunset_io") {
         std::wstring url = L"https://api.sunrisesunset.io/json?lat=" + latStr +
-                           amp + L"lng=" + lonStr + amp + L"time_format=24";
+                           L"&lng=" + lonStr + L"&time_format=24";
         std::string body = HttpGetUtf8(url);
         return !body.empty() && ParseSunriseSunsetIoJson(body, outSnap);
     }
     if (src == L"open_meteo") {
         std::wstring url =
             L"https://api.open-meteo.com/v1/forecast?latitude=" + latStr +
-            amp + L"longitude=" + lonStr +
-            amp + L"current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day,uv_index,pressure_msl,dew_point_2m,visibility" +
-            amp + L"hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index" +
-            amp + L"daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset" +
-            amp + L"forecast_days=14" +
-            amp + L"timezone=auto";
+            L"&longitude=" + lonStr +
+            L"&" L"current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day,pressure_msl"
+            L"&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index,dew_point_2m,visibility"
+            L"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset"
+            L"&forecast_days=14&timezone=auto";
         std::string body = HttpGetUtf8(url);
-        if (body.empty() || !ParseWeatherJson(body, outSnap, L"Open-Meteo")) return false;
-        if (NeedsAirQualityFetch(cfg)) {
+        if (body.empty() || !ParseWeatherJson(body, outSnap, L"Open-Meteo", cfg.latitude)) return false;
+        if (NeedsAirQualityFetch(cfg) && g_running.load()) {
             std::wstring aqUrl =
                 L"https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + latStr +
-                amp + L"longitude=" + lonStr +
-                amp + L"current=european_aqi,pm2_5,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen" +
-                amp + L"hourly=european_aqi" +
-                amp + L"timezone=auto";
+                L"&longitude=" + lonStr +
+                L"&" L"current=european_aqi,pm2_5,alder_pollen,birch_pollen,grass_pollen,ragweed_pollen"
+                L"&hourly=european_aqi&timezone=auto";
             std::string aqBody = HttpGetUtf8(aqUrl);
             if (!aqBody.empty()) {
                 ParseAirQualityJson(aqBody, outSnap);
-                FinalizeParsedForecast(outSnap, L"Open-Meteo");
+                FinalizeParsedForecast(outSnap, L"Open-Meteo", cfg.latitude);
             }
         }
         return true;
     }
     if (src == L"met_norway") {
         std::wstring url = L"https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" +
-                           latStr + amp + L"lon=" + lonStr;
-        std::string body = HttpGetUtf8(url, L"WindhawkWeatherOverlay/3.2.9 github.com/alembiqspace");
-        return !body.empty() && ParseMetNorwayJson(body, outSnap);
+                           latStr + L"&lon=" + lonStr;
+        std::string body = HttpGetUtf8(url, L"WindhawkWeatherOverlay/" WH_MOD_VERSION L" github.com/alembiqspace");
+        return !body.empty() && ParseMetNorwayJson(body, outSnap, cfg.latitude);
     }
     if (src == L"seven_timer") {
         std::wstring url = L"https://www.7timer.info/bin/api.pl?lon=" + lonStr +
-                           amp + L"lat=" + latStr + amp + L"product=civil" + amp + L"output=json";
+                           L"&lat=" + latStr + L"&product=civil&output=json";
         std::string body = HttpGetUtf8(url);
-        return !body.empty() && ParseSevenTimerJson(body, outSnap);
+        return !body.empty() && ParseSevenTimerJson(body, outSnap, cfg.latitude);
     }
     if (src == L"weatherapi") {
         if (apiKey.empty()) return false;
         std::wstring url = L"https://api.weatherapi.com/v1/current.json?key=" + apiKey +
-                           amp + L"q=" + latStr + L"," + lonStr + amp + L"aqi=yes";
+                           L"&q=" + latStr + L"," + lonStr + L"&aqi=yes";
         std::string body = HttpGetUtf8(url);
-        return !body.empty() && ParseWeatherApiJson(body, outSnap);
+        return !body.empty() && ParseWeatherApiJson(body, outSnap, cfg.latitude);
     }
     if (src == L"openweathermap") {
         if (apiKey.empty()) return false;
         std::wstring url = L"https://api.openweathermap.org/data/2.5/weather?lat=" + latStr +
-                           amp + L"lon=" + lonStr + amp + L"appid=" + apiKey + amp + L"units=metric";
+                           L"&lon=" + lonStr + L"&appid=" + apiKey + L"&units=metric";
         std::string body = HttpGetUtf8(url);
-        return !body.empty() && ParseOpenWeatherMapJson(body, outSnap);
+        return !body.empty() && ParseOpenWeatherMapJson(body, outSnap, cfg.latitude);
     }
     if (src == L"visual_crossing") {
         if (apiKey.empty()) return false;
         std::wstring url = L"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/" +
                            latStr + L"," + lonStr +
-                           L"?unitGroup=metric" + amp + L"include=current" + amp + L"key=" + apiKey + amp + L"contentType=json";
+                           L"?unitGroup=metric&include=current&key=" + apiKey + L"&contentType=json";
         std::string body = HttpGetUtf8(url);
-        return !body.empty() && ParseVisualCrossingJson(body, outSnap);
+        return !body.empty() && ParseVisualCrossingJson(body, outSnap, cfg.latitude);
     }
     if (src == L"tomorrow_io") {
         if (apiKey.empty()) return false;
         std::wstring url = L"https://api.tomorrow.io/v4/weather/realtime?location=" +
-                           latStr + L"," + lonStr + amp + L"apikey=" + apiKey;
+                           latStr + L"," + lonStr + L"&apikey=" + apiKey;
         std::string body = HttpGetUtf8(url);
-        return !body.empty() && ParseTomorrowIoJson(body, outSnap);
+        return !body.empty() && ParseTomorrowIoJson(body, outSnap, cfg.latitude);
     }
     return false;
 }
 
 void MergeMissingSnapshotFields(ForecastSnapshot& dst, const ForecastSnapshot& src) {
-    if (!dst.mCondition.available && src.mCondition.available) {
-        dst.weatherCode = src.weatherCode;
-        dst.mCondition = src.mCondition;
-    }
-    if (!dst.mTemp.available && src.mTemp.available) {
-        dst.tempC = src.tempC;
-        dst.mTemp = src.mTemp;
-    }
+    if (!dst.mCondition.available && src.mCondition.available) { dst.weatherCode = src.weatherCode; dst.mCondition = src.mCondition; }
+    if (!dst.mTemp.available && src.mTemp.available) { dst.tempC = src.tempC; dst.mTemp = src.mTemp; }
     if (!dst.mTodayMinMax.available && src.mTodayMinMax.available) {
-        dst.todayMinC = src.todayMinC;
-        dst.todayMaxC = src.todayMaxC;
-        dst.hasTodayMinMax = true;
-        dst.mTodayMinMax = src.mTodayMinMax;
+        dst.todayMinC = src.todayMinC; dst.todayMaxC = src.todayMaxC;
+        dst.hasTodayMinMax = true; dst.mTodayMinMax = src.mTodayMinMax;
     }
-    if (!dst.mFeelsLike.available && src.mFeelsLike.available) {
-        dst.apparentTempC = src.apparentTempC;
-        dst.mFeelsLike = src.mFeelsLike;
-    }
-    if (!dst.mHumidity.available && src.mHumidity.available) {
-        dst.humidityPct = src.humidityPct;
-        dst.mHumidity = src.mHumidity;
-    }
-    if (!dst.mPressure.available && src.mPressure.available) {
-        dst.pressureHpa = src.pressureHpa;
-        dst.mPressure = src.mPressure;
-    }
+    if (!dst.mFeelsLike.available && src.mFeelsLike.available) { dst.apparentTempC = src.apparentTempC; dst.mFeelsLike = src.mFeelsLike; }
+    if (!dst.mHumidity.available && src.mHumidity.available) { dst.humidityPct = src.humidityPct; dst.mHumidity = src.mHumidity; }
+    if (!dst.mPressure.available && src.mPressure.available) { dst.pressureHpa = src.pressureHpa; dst.mPressure = src.mPressure; }
     if (!dst.mWind.available && src.mWind.available) {
-        dst.windSpeedKmh = src.windSpeedKmh;
-        dst.windDirDeg = src.windDirDeg;
-        dst.windDirSign = src.windDirSign;
-        dst.mWind = src.mWind;
+        dst.windSpeedKmh = src.windSpeedKmh; dst.windDirDeg = src.windDirDeg;
+        dst.windDirSign = src.windDirSign; dst.mWind = src.mWind;
     }
-    if (!dst.mGusts.available && src.mGusts.available) {
-        dst.windGustsKmh = src.windGustsKmh;
-        dst.mGusts = src.mGusts;
-    }
-    if (!dst.mClouds.available && src.mClouds.available) {
-        dst.cloudCoverPct = src.cloudCoverPct;
-        dst.mClouds = src.mClouds;
-    }
-    if (!dst.mPrecip.available && src.mPrecip.available) {
-        dst.precipMm = src.precipMm;
-        dst.mPrecip = src.mPrecip;
-    }
-    if (!dst.mUv.available && src.mUv.available) {
-        dst.uvIndex = src.uvIndex;
-        dst.mUv = src.mUv;
-    }
-    if (!dst.mAqi.available && src.mAqi.available) {
-        dst.aqiValue = src.aqiValue;
-        dst.pm25Value = src.pm25Value;
-        dst.mAqi = src.mAqi;
-    }
-    if (!dst.mPollen.available && src.mPollen.available) {
-        dst.pollenMaxValue = src.pollenMaxValue;
-        dst.mPollen = src.mPollen;
-    }
-    if (!dst.mVisibility.available && src.mVisibility.available) {
-        dst.visibilityM = src.visibilityM;
-        dst.mVisibility = src.mVisibility;
-    }
-    if (!dst.mDewPoint.available && src.mDewPoint.available) {
-        dst.dewPointC = src.dewPointC;
-        dst.mDewPoint = src.mDewPoint;
-    }
-    if (!dst.mDayNight.available && src.mDayNight.available) {
-        dst.isDay = src.isDay;
-        dst.mDayNight = src.mDayNight;
-    }
+    if (!dst.mGusts.available && src.mGusts.available) { dst.windGustsKmh = src.windGustsKmh; dst.mGusts = src.mGusts; }
+    if (!dst.mClouds.available && src.mClouds.available) { dst.cloudCoverPct = src.cloudCoverPct; dst.mClouds = src.mClouds; }
+    if (!dst.mPrecip.available && src.mPrecip.available) { dst.precipMm = src.precipMm; dst.mPrecip = src.mPrecip; }
+    if (!dst.mUv.available && src.mUv.available) { dst.uvIndex = src.uvIndex; dst.mUv = src.mUv; }
+    if (!dst.mAqi.available && src.mAqi.available) { dst.aqiValue = src.aqiValue; dst.pm25Value = src.pm25Value; dst.mAqi = src.mAqi; }
+    if (!dst.mPollen.available && src.mPollen.available) { dst.pollenMaxValue = src.pollenMaxValue; dst.mPollen = src.mPollen; }
+    if (!dst.mVisibility.available && src.mVisibility.available) { dst.visibilityM = src.visibilityM; dst.mVisibility = src.mVisibility; }
+    if (!dst.mDewPoint.available && src.mDewPoint.available) { dst.dewPointC = src.dewPointC; dst.mDewPoint = src.mDewPoint; }
+    if (!dst.mDayNight.available && src.mDayNight.available) { dst.isDay = src.isDay; dst.mDayNight = src.mDayNight; }
     if (!dst.hasSunTimes && src.hasSunTimes) {
-        dst.hasSunTimes = true;
-        dst.sunriseHour = src.sunriseHour;
-        dst.sunsetHour = src.sunsetHour;
-        dst.mSunTimes = src.mSunTimes;
+        dst.hasSunTimes = true; dst.sunriseHour = src.sunriseHour;
+        dst.sunsetHour = src.sunsetHour; dst.mSunTimes = src.mSunTimes;
     }
     if (!dst.hasMoonTimes && src.hasMoonTimes) {
-        dst.hasMoonTimes = true;
-        dst.moonriseHour = src.moonriseHour;
-        dst.moonsetHour = src.moonsetHour;
-        dst.mMoonTimes = src.mMoonTimes;
+        dst.hasMoonTimes = true; dst.moonriseHour = src.moonriseHour;
+        dst.moonsetHour = src.moonsetHour; dst.mMoonTimes = src.mMoonTimes;
     }
     if (!dst.hasGoldenHour && src.hasGoldenHour) {
-        dst.hasGoldenHour = true;
-        dst.goldenHourText = src.goldenHourText;
-        dst.mGoldenHour = src.mGoldenHour;
+        dst.hasGoldenHour = true; dst.goldenHourText = src.goldenHourText; dst.mGoldenHour = src.mGoldenHour;
     }
     if (!dst.hasNeoData && src.hasNeoData) {
-        dst.hasNeoData = true;
-        dst.neoCountToday = src.neoCountToday;
-        dst.neoClosestLd = src.neoClosestLd;
-        dst.mNeo = src.mNeo;
+        dst.hasNeoData = true; dst.neoCountToday = src.neoCountToday;
+        dst.neoClosestLd = src.neoClosestLd; dst.mNeo = src.mNeo;
     }
     if (!dst.hasSpaceWeather && src.hasSpaceWeather) {
-        dst.hasSpaceWeather = true;
-        dst.flareKpEst = src.flareKpEst;
-        dst.spaceWeatherText = src.spaceWeatherText;
-        dst.mSpaceWeather = src.mSpaceWeather;
+        dst.hasSpaceWeather = true; dst.flareKpEst = src.flareKpEst;
+        dst.spaceWeatherText = src.spaceWeatherText; dst.mSpaceWeather = src.mSpaceWeather;
     }
-    if (!dst.mHourly.available && !src.hourly.empty()) {
-        dst.hourly = src.hourly;
-        dst.mHourly = src.mHourly;
-    }
-    if (!dst.mDaily.available && !src.daily.empty()) {
-        dst.daily = src.daily;
-        dst.mDaily = src.mDaily;
-    }
+    if (!dst.mHourly.available && !src.hourly.empty()) { dst.hourly = src.hourly; dst.mHourly = src.mHourly; }
+    if (!dst.mDaily.available && !src.daily.empty()) { dst.daily = src.daily; dst.mDaily = src.mDaily; }
 }
 
 bool HasAllCoreSnapshotFields(const ForecastSnapshot& s) {
-    return s.mCondition.available && s.mTemp.available && s.mTodayMinMax.available && s.mFeelsLike.available &&
+    return s.mCondition.available && s.mTemp.available && s.mTodayMinMax.available &&
            s.mHumidity.available && s.mPressure.available && s.mWind.available &&
-           s.mGusts.available && s.mClouds.available && s.mPrecip.available &&
-           s.mUv.available && s.mAqi.available && s.mPollen.available &&
-           s.mVisibility.available && s.mDewPoint.available && s.mDayNight.available &&
+           s.mClouds.available && s.mPrecip.available && s.mDayNight.available &&
            s.mSunTimes.available && s.mHourly.available && s.mDaily.available;
 }
 
 bool HasAllAstroFields(const ForecastSnapshot& s, const std::wstring& astroSrc) {
     if (astroSrc == L"nasa_neows") return s.mNeo.available;
     if (astroSrc == L"nasa_donki") return s.mSpaceWeather.available;
-    return s.hasSunTimes && s.hasGoldenHour;
+    return s.hasSunTimes;
 }
 
 bool FetchAggregatedFromPrimary(const std::wstring& primarySrc, const Settings& cfg,
                                 std::set<std::wstring>& queried, bool astroPassOnly,
                                 ForecastSnapshot& outSnap) {
     if (primarySrc == L"off") return false;
-    std::vector<std::wstring> ordered = BuildOrderedProvidersForPrimary(primarySrc);
+    std::vector<std::wstring> ordered = BuildOrderedProvidersForPrimary(primarySrc, cfg, astroPassOnly);
     bool anyOk = outSnap.valid;
     int sourcesUsed = 0;
 
     for (const auto& src : ordered) {
+        if (!g_running.load()) break;
         if (queried.count(src) > 0) continue;
+        if (cfg.disabledProviders.count(src) > 0) continue;
 
         bool isNasa = (src == L"nasa_neows" || src == L"nasa_donki");
         bool explicitlySelected = (src == primarySrc || src == cfg.primarySource || src == cfg.astroPrimarySource);
@@ -4230,28 +4886,36 @@ bool FetchAggregatedFromPrimary(const std::wstring& primarySrc, const Settings& 
         queried.insert(src);
         ForecastSnapshot part;
         if (FetchSingleWeatherSource(src, cfg, part)) {
+            int fieldCnt = CountAvailableFields(part);
             if (!anyOk) {
+                auto prevCounts = outSnap.providerFieldCounts;
                 outSnap = part;
+                outSnap.providerFieldCounts = prevCounts;
                 anyOk = true;
             } else {
                 MergeMissingSnapshotFields(outSnap, part);
             }
+            outSnap.providerFieldCounts[src] = fieldCnt;
             sourcesUsed++;
             if (astroPassOnly) {
                 if (HasAllAstroFields(outSnap, primarySrc)) break;
             } else {
                 if (HasAllCoreSnapshotFields(outSnap)) break;
             }
+        } else {
+            outSnap.providerFieldCounts[src] = 0;
         }
     }
 
     if (!anyOk) return false;
     ApplyForecastMetrics(
         outSnap.weatherCode, outSnap.windSpeedKmh, outSnap.windGustsKmh,
-        outSnap.tempC, outSnap.apparentTempC, outSnap.humidityPct,
+        outSnap.tempC, outSnap.apparentTempC, outSnap.humidityPct, outSnap.dewPointC,
         static_cast<int>(outSnap.cloudCoverPct), outSnap.visibilityM,
         outSnap.precipMm, outSnap.aqiValue, outSnap.pm25Value,
-        outSnap.pollenMaxValue, outSnap.isDay, outSnap.precipKind, outSnap.effects);
+        outSnap.pollenMaxValue, outSnap.isDay,
+        cfg.latitude, outSnap.hasSpaceWeather, outSnap.flareKpEst,
+        outSnap.precipKind, outSnap.effects);
     outSnap.valid = outSnap.mTemp.available || outSnap.mCondition.available || outSnap.mSunTimes.available ||
                     outSnap.mNeo.available || outSnap.mSpaceWeather.available;
     StampForecastUpdateTime(outSnap);
@@ -4270,21 +4934,30 @@ void WeatherWorkerLoop() {
             std::lock_guard<std::mutex> lock(g_mutex);
             cfg = g_settings;
             intervalSec = cfg.updateIntervalMin * 60;
-            needFetch = HasAnyForecastConsumer(cfg) && g_forecastDirty;
+            needFetch = g_forecastDirty;
             if (needFetch) {
-                g_forecastDirty = false;
-                g_lastFetchedSource = cfg.primarySource;
-                g_lastFetchedAstroSource = cfg.astroPrimarySource;
-                g_lastFetchedLat = cfg.latitude;
-                g_lastFetchedLon = cfg.longitude;
+                if (!HasAnyForecastConsumer(cfg)) {
+                    Wh_Log(L"Fetch skipped: no active forecast consumer or missing coords (primary=%s, coordsValid=%d)",
+                           cfg.primarySource.c_str(), cfg.hasValidCoords ? 1 : 0);
+                    g_forecastDirty = false;
+                    needFetch = false;
+                } else {
+                    g_forecastDirty = false;
+                    g_lastFetchedSource = cfg.primarySource;
+                    g_lastFetchedAstroSource = cfg.astroPrimarySource;
+                    g_lastFetchedLat = cfg.latitude;
+                    g_lastFetchedLon = cfg.longitude;
+                }
             }
         }
         DWORD waitMs = static_cast<DWORD>(intervalSec) * 1000;
         if (needFetch) {
+            Wh_Log(L"Weather fetch started: primary=%s", cfg.primarySource.c_str());
             std::set<std::wstring> queried;
             ForecastSnapshot snap;
             bool ok = FetchAggregatedFromPrimary(cfg.primarySource, cfg, queried, false, snap);
-            if (cfg.astroPrimarySource != L"off" &&
+            if (g_running.load() &&
+                cfg.astroPrimarySource != L"off" &&
                 !HasAllAstroFields(snap, cfg.astroPrimarySource)) {
                 if (FetchAggregatedFromPrimary(cfg.astroPrimarySource, cfg, queried, true, snap)) {
                     ok = true;
@@ -4294,15 +4967,19 @@ void WeatherWorkerLoop() {
             if (ok) {
                 std::lock_guard<std::mutex> lock(g_mutex);
                 g_forecast = snap;
-            } else {
+                Wh_Log(L"Weather fetch OK: source=%s, temp=%.1fC, hourly=%zu, daily=%zu",
+                       snap.sourceLabel.c_str(), snap.tempC, snap.hourly.size(), snap.daily.size());
+            } else if (g_running.load()) {
                 {
                     std::lock_guard<std::mutex> lock(g_mutex);
                     g_forecast.lastFetchFailed = true;
                     g_forecastDirty = true;
                 }
+                Wh_Log(L"Weather fetch FAILED for primary=%s; retry in 60s", cfg.primarySource.c_str());
                 waitMs = std::min<DWORD>(waitMs, 60000);
             }
         }
+        if (!g_running.load()) break;
         DWORD waitRes = WAIT_TIMEOUT;
         if (g_weatherWakeEvent) {
             waitRes = WaitForSingleObject(g_weatherWakeEvent, waitMs);
@@ -4344,7 +5021,9 @@ int ComputeBottomLimitYForRect(const Settings& cfg, int monTop, int monBottom, i
         HWND hTray = FindWindowW(L"Shell_TrayWnd", nullptr);
         RECT trayRect = {};
         if (hTray && GetWindowRect(hTray, &trayRect)) {
-            baseBottom = std::min(baseBottom, static_cast<int>(trayRect.top));
+            if (trayRect.top >= monTop && trayRect.top <= monBottom) {
+                baseBottom = std::min(baseBottom, static_cast<int>(trayRect.top));
+            }
         }
     } else if (cfg.bottomBoundaryMode == L"custom_offset") {
         baseBottom -= cfg.bottomInsetPx;
@@ -4376,7 +5055,7 @@ void UpdateCanvasGeometry(const Settings& cfg) {
         float botRel = static_cast<float>(
             ComputeBottomLimitYForRect(cfg, static_cast<int>(mi.rcMonitor.top),
                                        static_cast<int>(mi.rcMonitor.bottom),
-                                       static_cast<int>(mi.rcWork.bottom)) - g_canvasTop);
+                                       static_cast<int>(mi.rcWork.bottom)) - mi.rcMonitor.top);
         float inL = std::min(w - 20.0f, static_cast<float>(std::max(0, cfg.leftInsetPx)));
         float inR = std::max(inL + 20.0f, w - static_cast<float>(std::max(0, cfg.rightInsetPx)));
         float inT = std::min(std::max(0.0f, botRel - 20.0f), static_cast<float>(std::max(0, cfg.topInsetPx)));
@@ -4384,7 +5063,7 @@ void UpdateCanvasGeometry(const Settings& cfg) {
         return MonitorCanvasRect{left, top, w, h, inL, inT, inR, botRel, dpiScale};
     };
 
-    if (cfg.multiMonitorMode == L"all") {
+    if (AnyMonitorScopeAll(cfg)) {
         g_canvasLeft = GetSystemMetrics(SM_XVIRTUALSCREEN);
         g_canvasTop = GetSystemMetrics(SM_YVIRTUALSCREEN);
         g_canvasWidth = std::max(1, GetSystemMetrics(SM_CXVIRTUALSCREEN));
@@ -4426,7 +5105,8 @@ void UpdateCanvasGeometry(const Settings& cfg) {
 
 int ComputeBottomLimitY(const Settings& cfg) {
     if (!g_monitorRects.empty()) {
-        return static_cast<int>(g_canvasTop + g_monitorRects.front().bottomLimitRelY);
+        const auto& m = g_monitorRects.front();
+        return static_cast<int>(g_canvasTop + m.top + m.bottomLimitRelY);
     }
     return std::clamp(g_canvasTop + g_canvasHeight - cfg.bottomInsetPx, g_canvasTop + 10, g_canvasTop + g_canvasHeight);
 }
@@ -4571,8 +5251,37 @@ HWND FindDesktopInsertAfter(const std::wstring& mode, HWND overlay) {
 void PositionDesktopOverlay(HWND overlay, const std::wstring& mode, bool forceShow) {
     if (!overlay) return;
     HWND insertAfter = FindDesktopInsertAfter(mode, overlay);
-    UINT flags = SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS | (forceShow ? SWP_SHOWWINDOW : 0);
+    UINT flags = SWP_NOACTIVATE | (forceShow ? SWP_SHOWWINDOW : 0);
     SetWindowPos(overlay, insertAfter, g_canvasLeft, g_canvasTop, g_canvasWidth, g_canvasHeight, flags);
+}
+
+ULONGLONG g_lastZOrderCheckTick = 0;
+
+void EnsureOverlayZOrder(HWND overlay, const std::wstring& mode) {
+    if (!overlay || !IsWindowVisible(overlay)) return;
+    ULONGLONG nowTick = GetTickCount64();
+    if ((nowTick - g_lastZOrderCheckTick) < 1500) return;
+    g_lastZOrderCheckTick = nowTick;
+
+    HWND targetRef = FindDesktopInsertAfter(mode, overlay);
+    bool driftedAbove = false;
+    if (targetRef == HWND_BOTTOM) {
+        if (GetWindow(overlay, GW_HWNDNEXT) != nullptr) driftedAbove = true;
+    } else {
+        HWND cur = GetWindow(overlay, GW_HWNDNEXT);
+        int guard = 0;
+        while (cur && guard++ < 64) {
+            if (cur == targetRef) {
+                driftedAbove = true;
+                break;
+            }
+            cur = GetWindow(cur, GW_HWNDNEXT);
+        }
+    }
+    if (driftedAbove) {
+        SetWindowPos(overlay, targetRef, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
 }
 
 void PositionHudWindow(HWND hudWnd, int left, int top, int width, int height, bool forceShow) {
@@ -4587,7 +5296,7 @@ void PositionHudWindow(HWND hudWnd, int left, int top, int width, int height, bo
         }
         if (aboveDesktop) insertAfter = aboveDesktop;
     }
-    UINT flags = SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS | (forceShow ? SWP_SHOWWINDOW : 0);
+    UINT flags = SWP_NOACTIVATE | (forceShow ? SWP_SHOWWINDOW : 0);
     SetWindowPos(hudWnd, insertAfter, left, top, width, height, flags);
 }
 
@@ -4607,6 +5316,12 @@ bool IsRelPointInsideHud(float relX, float relY) {
                 return true;
             }
         }
+        for (const auto& pr : g_providerRows) {
+            if (relX >= pr.rowRect.left && relX <= pr.rowRect.right &&
+                relY >= pr.rowRect.top && relY <= pr.rowRect.bottom) {
+                return true;
+            }
+        }
     }
     return false;
 }
@@ -4614,49 +5329,87 @@ bool IsRelPointInsideHud(float relX, float relY) {
 LRESULT CALLBACK OverlayWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_ERASEBKGND) return 1;
     if (msg == WM_NCHITTEST) return HTTRANSPARENT;
+    if (msg == WM_DISPLAYCHANGE || msg == WM_DPICHANGED || msg == WM_SETTINGCHANGE) {
+        g_geometryDirty.store(true);
+    }
     return DefWindowProcW(hwnd, msg, wParam, lParam);
 }
 
 LRESULT CALLBACK HudWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_ERASEBKGND) return 1;
+    if (msg == WM_DISPLAYCHANGE || msg == WM_DPICHANGED || msg == WM_SETTINGCHANGE) {
+        g_geometryDirty.store(true);
+    }
+    if (msg == WM_CAPTURECHANGED) {
+        std::lock_guard<std::mutex> lock(g_hudUiMutex);
+        g_draggingHudBtn = false;
+        g_movedDuringDrag = false;
+        g_draggingProvider = false;
+        g_dragProviderFromIdx = -1;
+        g_dragProviderHoverIdx = -1;
+        return 0;
+    }
     if (msg == WM_NCHITTEST) {
-        float relX = static_cast<float>(static_cast<short>(LOWORD(lParam)) - g_canvasLeft);
-        float relY = static_cast<float>(static_cast<short>(HIWORD(lParam)) - g_canvasTop);
+        int sx = static_cast<int>(static_cast<short>(LOWORD(lParam)));
+        int sy = static_cast<int>(static_cast<short>(HIWORD(lParam)));
+        float relX = static_cast<float>(sx - g_canvasLeft);
+        float relY = static_cast<float>(sy - g_canvasTop);
         return IsRelPointInsideHud(relX, relY) ? HTCLIENT : HTTRANSPARENT;
     }
     if (msg == WM_LBUTTONDOWN) {
         int winOffX = g_hudWinLeft.load() - g_canvasLeft;
         int winOffY = g_hudWinTop.load() - g_canvasTop;
-        int relX = static_cast<short>(LOWORD(lParam)) + winOffX;
-        int relY = static_cast<short>(HIWORD(lParam)) + winOffY;
+        int relX = static_cast<int>(static_cast<short>(LOWORD(lParam))) + winOffX;
+        int relY = static_cast<int>(static_cast<short>(HIWORD(lParam))) + winOffY;
         float btnCx = g_hudBtnCx.load();
         float btnCy = g_hudBtnCy.load();
         float btnR = g_hudBtnR.load();
         float dx = static_cast<float>(relX) - btnCx;
         float dy = static_cast<float>(relY) - btnCy;
         if (btnR > 2.0f && (dx * dx + dy * dy) <= (btnR * btnR)) {
-            std::lock_guard<std::mutex> lock(g_hudUiMutex);
-            g_draggingHudBtn = true;
-            g_movedDuringDrag = false;
-            g_dragStartScreenX = g_canvasLeft + relX;
-            g_dragStartScreenY = g_canvasTop + relY;
-            g_dragStartBtnCx = btnCx;
-            g_dragStartBtnCy = btnCy;
+            {
+                std::lock_guard<std::mutex> lock(g_hudUiMutex);
+                g_draggingHudBtn = true;
+                g_movedDuringDrag = false;
+                g_dragStartScreenX = g_canvasLeft + relX;
+                g_dragStartScreenY = g_canvasTop + relY;
+                g_dragStartBtnCx = btnCx;
+                g_dragStartBtnCy = btnCy;
+            }
             SetCapture(hwnd);
             return 0;
         }
         if (g_hudExpanded.load()) {
+            bool startedProvDrag = false;
             std::wstring actionToRun;
             {
                 std::lock_guard<std::mutex> lock(g_hudUiMutex);
-                for (auto it = g_hudControls.rbegin(); it != g_hudControls.rend(); ++it) {
-                    const auto& ctrl = *it;
-                    if (relX >= ctrl.rect.left && relX <= ctrl.rect.right &&
-                        relY >= ctrl.rect.top && relY <= ctrl.rect.bottom) {
-                        if (!ctrl.actionId.empty()) actionToRun = ctrl.actionId;
+                for (const auto& pr : g_providerRows) {
+                    if (relX >= pr.gripRect.left && relX <= pr.gripRect.right &&
+                        relY >= pr.gripRect.top && relY <= pr.gripRect.bottom) {
+                        g_draggingProvider = true;
+                        g_dragProviderIsAstro = pr.isAstro;
+                        g_dragProviderFromIdx = pr.index;
+                        g_dragProviderHoverIdx = pr.index;
+                        g_dragProviderCurY = static_cast<float>(relY);
+                        startedProvDrag = true;
                         break;
                     }
                 }
+                if (!startedProvDrag) {
+                    for (auto it = g_hudControls.rbegin(); it != g_hudControls.rend(); ++it) {
+                        const auto& ctrl = *it;
+                        if (relX >= ctrl.rect.left && relX <= ctrl.rect.right &&
+                            relY >= ctrl.rect.top && relY <= ctrl.rect.bottom) {
+                            if (!ctrl.actionId.empty()) actionToRun = ctrl.actionId;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (startedProvDrag) {
+                SetCapture(hwnd);
+                return 0;
             }
             if (!actionToRun.empty()) CycleSettingOption(actionToRun);
             return 0;
@@ -4669,6 +5422,22 @@ LRESULT CALLBACK HudWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         std::lock_guard<std::mutex> lock(g_hudUiMutex);
         g_hoverRelX = static_cast<float>(relX);
         g_hoverRelY = static_cast<float>(relY);
+        if (g_draggingProvider) {
+            g_dragProviderCurY = static_cast<float>(relY);
+            int bestIdx = g_dragProviderHoverIdx;
+            float bestDist = 1e9f;
+            for (const auto& pr : g_providerRows) {
+                if (pr.isAstro != g_dragProviderIsAstro) continue;
+                float midY = (pr.rowRect.top + pr.rowRect.bottom) * 0.5f;
+                float d = std::abs(static_cast<float>(relY) - midY);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = pr.index;
+                }
+            }
+            g_dragProviderHoverIdx = bestIdx;
+            return 0;
+        }
         if (g_draggingHudBtn) {
             int deltaX = (g_canvasLeft + relX) - g_dragStartScreenX;
             int deltaY = (g_canvasTop + relY) - g_dragStartScreenY;
@@ -4683,18 +5452,39 @@ LRESULT CALLBACK HudWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
     } else if (msg == WM_LBUTTONUP) {
+        bool wasProvDrag = false;
+        bool provAstro = false;
+        int provFrom = -1;
+        int provTo = -1;
         bool wasDragging = false;
         bool didMove = false;
         float finalCx = 0.0f;
         float finalCy = 0.0f;
         {
             std::lock_guard<std::mutex> lock(g_hudUiMutex);
-            wasDragging = g_draggingHudBtn;
-            didMove = g_movedDuringDrag;
-            g_draggingHudBtn = false;
-            g_movedDuringDrag = false;
-            finalCx = g_hudBtnCx.load();
-            finalCy = g_hudBtnCy.load();
+            if (g_draggingProvider) {
+                wasProvDrag = true;
+                provAstro = g_dragProviderIsAstro;
+                provFrom = g_dragProviderFromIdx;
+                provTo = g_dragProviderHoverIdx;
+                g_draggingProvider = false;
+                g_dragProviderFromIdx = -1;
+                g_dragProviderHoverIdx = -1;
+            } else {
+                wasDragging = g_draggingHudBtn;
+                didMove = g_movedDuringDrag;
+                g_draggingHudBtn = false;
+                g_movedDuringDrag = false;
+                finalCx = g_hudBtnCx.load();
+                finalCy = g_hudBtnCy.load();
+            }
+        }
+        if (wasProvDrag) {
+            ReleaseCapture();
+            if (provFrom >= 0 && provTo >= 0 && provFrom != provTo) {
+                ReorderProvider(provAstro, provFrom, provTo);
+            }
+            return 0;
         }
         if (wasDragging) {
             ReleaseCapture();
@@ -4712,6 +5502,7 @@ LRESULT CALLBACK HudWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 g_hoursDetail = DetailWidgetKind::None;
                 g_daysDetail = DetailWidgetKind::None;
                 g_astroDetail = DetailWidgetKind::None;
+                g_actioDetail = DetailWidgetKind::None;
                 g_hoursPage = 0;
                 g_daysPage = 0;
                 if (nextExp) {
@@ -4732,7 +5523,8 @@ LRESULT CALLBACK HudWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcW(hwnd, msg, wParam, lParam);
 }
 
-void SpawnFallingItem(FallingItem& item, std::mt19937& rng, PrecipKind kind, float vx, float vy, bool randomY, QualityTier tier) {
+void SpawnFallingItem(FallingItem& item, std::mt19937& rng, PrecipKind kind, float vx, float vy,
+                      bool randomY, QualityTier tier, MonitorScope scope) {
     std::uniform_real_distribution<float> phaseDist(0.0f, 6.2831853f);
     std::uniform_real_distribution<float> alphaDist(0.65f, 0.96f);
     std::uniform_real_distribution<float> u01Dist(0.0f, 1.0f);
@@ -4762,10 +5554,13 @@ void SpawnFallingItem(FallingItem& item, std::mt19937& rng, PrecipKind kind, flo
         item.alpha = alphaDist(rng);
     }
 
-    const MonitorCanvasRect& mon = g_monitorRects.empty()
-        ? MonitorCanvasRect{0.0f, 0.0f, static_cast<float>(g_canvasWidth), static_cast<float>(g_canvasHeight),
-                            0.0f, 0.0f, static_cast<float>(g_canvasWidth), static_cast<float>(g_canvasHeight), 1.0f}
-        : g_monitorRects[rng() % g_monitorRects.size()];
+    size_t monCount = GetActiveMonitorCount(scope);
+    int mIdx = (monCount > 0) ? static_cast<int>(rng() % monCount) : 0;
+    item.monIndex = mIdx;
+    const MonitorCanvasRect& mon = (monCount > 0)
+        ? g_monitorRects[mIdx]
+        : MonitorCanvasRect{0.0f, 0.0f, static_cast<float>(g_canvasWidth), static_cast<float>(g_canvasHeight),
+                            0.0f, 0.0f, static_cast<float>(g_canvasWidth), static_cast<float>(g_canvasHeight), 1.0f};
 
     float minX = mon.left + mon.innerLeftRel;
     float maxX = std::max(minX + 1.0f, mon.left + mon.innerRightRel);
@@ -4829,8 +5624,48 @@ void SpawnFallingItem(FallingItem& item, std::mt19937& rng, PrecipKind kind, flo
     }
 }
 
+void SpawnPreviewItem(FallingItem& item, std::mt19937& rng, PrecipKind kind, float vxNorm, float vyNorm, bool randomY) {
+    std::uniform_real_distribution<float> phaseDist(0.0f, 6.2831853f);
+    std::uniform_real_distribution<float> u01Dist(0.0f, 1.0f);
+
+    item.kind = kind;
+    item.monIndex = 0;
+    item.vx = vxNorm;
+    item.vy = vyNorm;
+    item.slidingSide = false;
+    item.hitAnimTimer = 0.0f;
+    item.swayPhase = phaseDist(rng);
+    item.angle = phaseDist(rng);
+    item.depthTier = static_cast<int>(rng() % 3);
+    item.isFlakeSub = (kind == PrecipKind::Snow || kind == PrecipKind::Blizzard) ||
+                      (kind == PrecipKind::Sleet && u01Dist(rng) < 0.5f);
+    item.alpha = (kind == PrecipKind::Drizzle) ? (0.38f + u01Dist(rng) * 0.24f) : (0.68f + u01Dist(rng) * 0.28f);
+
+    if (randomY) {
+        item.x = u01Dist(rng);
+        item.y = u01Dist(rng);
+    } else {
+        if (std::abs(vxNorm) > 0.08f && u01Dist(rng) < 0.25f) {
+            item.x = (vxNorm < 0.0f) ? (1.02f + u01Dist(rng) * 0.06f) : (-0.02f - u01Dist(rng) * 0.06f);
+            item.y = u01Dist(rng) * 0.85f;
+        } else {
+            item.x = u01Dist(rng);
+            item.y = -0.04f - u01Dist(rng) * 0.12f;
+        }
+    }
+
+    float sc = g_primaryDpiScale;
+    if (kind == PrecipKind::Drizzle) { item.size = 5.0f * sc; item.spin = 0.0f; }
+    else if (kind == PrecipKind::Downpour) { item.size = 13.0f * sc; item.spin = 0.0f; }
+    else if (kind == PrecipKind::Rain) { item.size = 9.0f * sc; item.spin = 0.0f; }
+    else if (kind == PrecipKind::Hail) { item.size = (3.5f + u01Dist(rng) * 2.0f) * sc; item.spin = ((rng() % 100) - 50) * 0.04f; }
+    else if (kind == PrecipKind::Sleet && !item.isFlakeSub) { item.size = 7.5f * sc; item.vy = vyNorm * 1.25f; item.spin = 0.0f; }
+    else { item.size = (1.8f + u01Dist(rng) * 2.8f) * sc; item.spin = 0.0f; }
+}
+
 void CleanupSurface(CachedSurface& surf) {
     if (surf.flakeSprite) { surf.flakeSprite->Release(); surf.flakeSprite = nullptr; }
+    if (surf.cloudLobeSprite) { surf.cloudLobeSprite->Release(); surf.cloudLobeSprite = nullptr; }
     if (surf.sharedBrush) { surf.sharedBrush->Release(); surf.sharedBrush = nullptr; }
     if (surf.rt) { surf.rt->Release(); surf.rt = nullptr; }
     if (surf.memDC) {
@@ -4879,6 +5714,39 @@ bool RebuildFlakeSprite(CachedSurface& surf, D2D1_COLOR_F snowCol, bool hasCusto
     bmpRt->Release();
     surf.spriteColor = snowCol;
     return surf.flakeSprite != nullptr;
+}
+
+// Pre-rendered soft radial cloud lobe sprite – avoids recreating D2D gradient brushes every frame.
+bool RebuildCloudLobeSprite(CachedSurface& surf, D2D1_COLOR_F baseCol) {
+    if (!surf.rt) return false;
+    if (surf.cloudLobeSprite) { surf.cloudLobeSprite->Release(); surf.cloudLobeSprite = nullptr; }
+    constexpr float kSize = 96.0f;
+    ID2D1BitmapRenderTarget* bmpRt = nullptr;
+    if (FAILED(surf.rt->CreateCompatibleRenderTarget(D2D1::SizeF(kSize, kSize), &bmpRt)) || !bmpRt) {
+        return false;
+    }
+    D2D1_GRADIENT_STOP stops[3] = {
+        {0.00f, D2D1::ColorF(std::min(1.0f, baseCol.r * 1.08f), std::min(1.0f, baseCol.g * 1.08f), std::min(1.0f, baseCol.b * 1.08f), 1.00f)},
+        {0.62f, D2D1::ColorF(baseCol.r, baseCol.g, baseCol.b, 0.55f)},
+        {1.00f, D2D1::ColorF(baseCol.r * 0.88f, baseCol.g * 0.90f, baseCol.b * 0.95f, 0.00f)}
+    };
+    ID2D1GradientStopCollection* stopCol = nullptr;
+    ID2D1RadialGradientBrush* radBrush = nullptr;
+    if (SUCCEEDED(bmpRt->CreateGradientStopCollection(stops, 3, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, &stopCol)) && stopCol) {
+        bmpRt->CreateRadialGradientBrush(
+            D2D1::RadialGradientBrushProperties(D2D1::Point2F(kSize * 0.5f, kSize * 0.42f), D2D1::Point2F(0.0f, 0.0f), kSize * 0.48f, kSize * 0.48f),
+            stopCol, &radBrush);
+    }
+    bmpRt->BeginDraw();
+    bmpRt->Clear(D2D1::ColorF(0, 0, 0, 0));
+    if (radBrush) bmpRt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kSize * 0.5f, kSize * 0.5f), kSize * 0.48f, kSize * 0.48f), radBrush);
+    bmpRt->EndDraw();
+    if (radBrush) radBrush->Release();
+    if (stopCol) stopCol->Release();
+    bmpRt->GetBitmap(&surf.cloudLobeSprite);
+    bmpRt->Release();
+    surf.cloudSpriteColor = baseCol;
+    return surf.cloudLobeSprite != nullptr;
 }
 
 bool EnsureDirectWrite(float fontSizePx, float circleFontPx) {
@@ -4967,7 +5835,7 @@ void CleanupDirectWrite() {
     g_cachedCircleFontPx = 0.0f;
 }
 
-bool EnsureSurface(CachedSurface& surf, int width, int height, D2D1_COLOR_F snowCol, bool hasCustomSnow) {
+bool EnsureSurface(CachedSurface& surf, int width, int height, D2D1_COLOR_F snowCol, bool hasCustomSnow, D2D1_COLOR_F cloudCol) {
     if (width <= 0 || height <= 0) return false;
     if (!g_d2dFactory) {
         D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &g_d2dFactory);
@@ -5006,6 +5874,12 @@ bool EnsureSurface(CachedSurface& surf, int width, int height, D2D1_COLOR_F snow
         std::abs(surf.spriteColor.g - snowCol.g) > 0.01f ||
         std::abs(surf.spriteColor.b - snowCol.b) > 0.01f) {
         RebuildFlakeSprite(surf, snowCol, hasCustomSnow);
+    }
+    if (!surf.cloudLobeSprite ||
+        std::abs(surf.cloudSpriteColor.r - cloudCol.r) > 0.02f ||
+        std::abs(surf.cloudSpriteColor.g - cloudCol.g) > 0.02f ||
+        std::abs(surf.cloudSpriteColor.b - cloudCol.b) > 0.02f) {
+        RebuildCloudLobeSprite(surf, cloudCol);
     }
     return surf.sharedBrush != nullptr;
 }
@@ -5049,7 +5923,7 @@ void DrawSurfaceSplash(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
         rt->DrawLine(D2D1::Point2F(x - 1.0f, surfaceY), D2D1::Point2F(x - spread, surfaceY - lift), brush, 1.3f * mul);
         rt->DrawLine(D2D1::Point2F(x + 1.0f, surfaceY), D2D1::Point2F(x + spread, surfaceY - lift), brush, 1.3f * mul);
         if (tier != QualityTier::Low) {
-            rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(x, surfaceY), spread * 1.1f, 1.8f + t * 1.5f), brush, 1.0f);
+            rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(x, surfaceY - 1.0f), spread * 1.1f, 1.2f + t * 1.0f), brush, 1.0f);
         }
     }
 }
@@ -5059,7 +5933,7 @@ void DrawItemShape(CachedSurface& surf, const Settings& cfg, QualityTier tier, c
     if (!brush || !surf.rt) return;
     if (p.hitAnimTimer > 0.0f) {
         float progress = 1.0f - std::clamp(p.hitAnimTimer / 0.22f, 0.0f, 1.0f);
-        DrawSurfaceSplash(surf.rt, brush, cfg, tier, p.kind, p.x, p.y, progress, p.alpha);
+        DrawSurfaceSplash(surf.rt, brush, cfg, tier, p.kind, p.x, std::min(p.y, bottomRelY), progress, p.alpha);
         return;
     }
 
@@ -5073,22 +5947,20 @@ void DrawItemShape(CachedSurface& surf, const Settings& cfg, QualityTier tier, c
         float dirX = (speedMag > 0.01f) ? (p.vx / speedMag) : 0.0f;
         float dirY = (speedMag > 0.01f) ? (p.vy / speedMag) : 1.0f;
         float streakLen = p.size * lenScale;
-        float x2 = p.x + dirX * streakLen;
-        float y2 = p.y + dirY * streakLen;
+        float x1 = p.x - dirX * streakLen;
+        float y1 = p.y - dirY * streakLen;
+        float x2 = p.x;
+        float y2 = std::min(p.y, bottomRelY);
 
         brush->SetColor(cfg.colorRain);
         brush->SetOpacity(std::clamp(alpha, 0.05f, 1.0f));
-        surf.rt->DrawLine(D2D1::Point2F(p.x, p.y), D2D1::Point2F(x2, y2), brush, thick);
+        surf.rt->DrawLine(D2D1::Point2F(x1, y1), D2D1::Point2F(x2, y2), brush, thick);
         if (tier == QualityTier::High && p.kind != PrecipKind::Drizzle) {
             brush->SetColor(D2D1::ColorF(0.88f, 0.96f, 1.0f, std::clamp(alpha * 0.55f, 0.04f, 0.70f)));
-            surf.rt->DrawLine(D2D1::Point2F(p.x + dirX * streakLen * 0.55f, p.y + dirY * streakLen * 0.55f),
+            surf.rt->DrawLine(D2D1::Point2F(x1 + dirX * streakLen * 0.55f, y1 + dirY * streakLen * 0.55f),
                               D2D1::Point2F(x2, y2), brush, thick * 0.65f);
         }
         brush->SetOpacity(1.0f);
-        if (tier != QualityTier::Low && p.kind != PrecipKind::Drizzle && p.y >= bottomRelY - 14.0f && p.y <= bottomRelY + 4.0f) {
-            float splashFade = 1.0f - std::clamp(std::abs(p.y - bottomRelY) / 14.0f, 0.0f, 1.0f);
-            DrawSurfaceSplash(surf.rt, brush, cfg, tier, p.kind, p.x, bottomRelY, 1.0f - splashFade, p.alpha * 0.75f);
-        }
         return;
     }
     if (p.isFlakeSub) {
@@ -5176,10 +6048,13 @@ float ComputeCursorHoverFadeMultiplier(float cx, float cy, float hitRadius, int 
     return 1.0f;
 }
 
-void DrawProceduralCloudCluster(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                                QualityTier tier, D2D1_COLOR_F base,
+void DrawProceduralCloudCluster(CachedSurface& surf, QualityTier tier, D2D1_COLOR_F base,
                                 float cx, float cy, float rx, float ry, float alpha,
                                 int seed, double timeSec, int forcedLobes = -1) {
+    ID2D1DCRenderTarget* rt = surf.rt;
+    ID2D1SolidColorBrush* brush = surf.sharedBrush;
+    if (!rt || !brush) return;
+
     if (tier == QualityTier::Low && forcedLobes < 0) {
         brush->SetOpacity(1.0f);
         brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, alpha * 0.85f));
@@ -5191,20 +6066,12 @@ void DrawProceduralCloudCluster(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* b
         brush->SetOpacity(1.0f);
         brush->SetColor(D2D1::ColorF(base.r * 0.62f, base.g * 0.66f, base.b * 0.74f, alpha * 0.65f));
         rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + rx * 0.06f, cy + ry * 0.34f), rx * 0.92f, ry * 0.65f), brush);
-        D2D1_GRADIENT_STOP stops[2] = {
-            {0.0f, D2D1::ColorF(std::min(1.0f, base.r * 1.05f), std::min(1.0f, base.g * 1.05f), std::min(1.0f, base.b * 1.05f), alpha)},
-            {1.0f, D2D1::ColorF(base.r, base.g, base.b, 0.0f)}
-        };
-        ID2D1GradientStopCollection* stopsCol = nullptr;
-        if (SUCCEEDED(rt->CreateGradientStopCollection(stops, 2, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, &stopsCol)) && stopsCol) {
-            ID2D1RadialGradientBrush* rad = nullptr;
-            if (SUCCEEDED(rt->CreateRadialGradientBrush(
-                    D2D1::RadialGradientBrushProperties(D2D1::Point2F(cx, cy - ry * 0.15f), D2D1::Point2F(0.0f, 0.0f), rx, ry),
-                    stopsCol, &rad)) && rad) {
-                rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), rx, ry), rad);
-                rad->Release();
-            }
-            stopsCol->Release();
+        if (surf.cloudLobeSprite) {
+            rt->DrawBitmap(surf.cloudLobeSprite, D2D1::RectF(cx - rx, cy - ry, cx + rx, cy + ry),
+                           std::clamp(alpha, 0.01f, 0.90f), D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        } else {
+            brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, alpha));
+            rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), rx, ry), brush);
         }
         return;
     }
@@ -5226,24 +6093,16 @@ void DrawProceduralCloudCluster(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* b
         float lobeRy = ry * (0.44f + ((h >> 21) & 0x1Fu) * 0.011f) * morph;
         float lobeAlpha = std::clamp(alpha * (0.72f + 0.28f * (1.0f - std::abs(normPos))), 0.002f, 0.82f);
 
-        D2D1_GRADIENT_STOP stops[3] = {
-            {0.00f, D2D1::ColorF(std::min(1.0f, base.r * 1.08f), std::min(1.0f, base.g * 1.08f), std::min(1.0f, base.b * 1.08f), lobeAlpha)},
-            {0.62f, D2D1::ColorF(base.r, base.g, base.b, lobeAlpha * 0.55f)},
-            {1.00f, D2D1::ColorF(base.r * 0.88f, base.g * 0.90f, base.b * 0.95f, 0.0f)}
-        };
-        ID2D1GradientStopCollection* stopsCol = nullptr;
-        if (SUCCEEDED(rt->CreateGradientStopCollection(stops, 3, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, &stopsCol)) && stopsCol) {
-            ID2D1RadialGradientBrush* rad = nullptr;
-            if (SUCCEEDED(rt->CreateRadialGradientBrush(
-                    D2D1::RadialGradientBrushProperties(D2D1::Point2F(lobeX, lobeY - lobeRy * 0.18f), D2D1::Point2F(0.0f, 0.0f), lobeRx, lobeRy),
-                    stopsCol, &rad)) && rad) {
-                rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(lobeX, lobeY), lobeRx, lobeRy), rad);
-                rad->Release();
-            }
-            stopsCol->Release();
+        if (surf.cloudLobeSprite) {
+            rt->DrawBitmap(surf.cloudLobeSprite,
+                           D2D1::RectF(lobeX - lobeRx, lobeY - lobeRy, lobeX + lobeRx, lobeY + lobeRy),
+                           lobeAlpha, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        } else {
+            brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, lobeAlpha));
+            rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(lobeX, lobeY), lobeRx, lobeRy), brush);
         }
         if (l % 2 == 0) {
-            brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, lobeAlpha * 0.22f));
+            brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, lobeAlpha * 0.20f));
             rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(lobeX - lobeRx * 0.14f, lobeY - lobeRy * 0.28f), lobeRx * 0.50f, lobeRy * 0.32f), brush);
         }
     }
@@ -5284,62 +6143,33 @@ void DrawHorizonDawnDuskGlow(ID2D1DCRenderTarget* rt, const MonitorCanvasRect& m
     }
 }
 
-void DrawSunHighConeRays(ID2D1DCRenderTarget* rt, float cx, float cy, float radius,
+// Lightweight multi-layer sun rays using the shared solid brush (zero per-frame geometry/gradient allocations).
+void DrawSunHighConeRays(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush, float cx, float cy, float radius,
                          D2D1_COLOR_F base, float visFactor, double timeSec) {
-    if (!g_d2dFactory) return;
-    constexpr int kConeCount = 14;
-    for (int i = 0; i < kConeCount; ++i) {
+    if (!brush) return;
+    constexpr int kRayCount = 14;
+    brush->SetOpacity(1.0f);
+    for (int i = 0; i < kRayCount; ++i) {
         double fi = static_cast<double>(i);
         double pulse = 0.5 + 0.5 * std::sin(timeSec * (1.15 + (i % 4) * 0.28) + fi * 1.37);
-        double widthWave = 0.5 + 0.5 * std::cos(timeSec * (0.85 + (i % 3) * 0.22) + fi * 2.11);
-        double centerAng = (2.0 * kPi * fi) / kConeCount + timeSec * 0.055 + std::sin(timeSec * 0.4 + fi) * 0.03;
+        double ang = (2.0 * kPi * fi) / kRayCount + timeSec * 0.055 + std::sin(timeSec * 0.4 + fi) * 0.03;
+        float ca = static_cast<float>(std::cos(ang));
+        float sa = static_cast<float>(std::sin(ang));
 
-        float innerR = radius * 0.85f;
-        float outerR = radius * static_cast<float>(2.15 + 1.45 * pulse);
-        double halfSpread = (0.045 + 0.055 * widthWave);
+        float r0 = radius * 0.95f;
+        float rMid = radius * static_cast<float>(1.65 + 0.65 * pulse);
+        float rOuter = radius * static_cast<float>(2.25 + 1.25 * pulse);
+        float rayAlpha = std::clamp(static_cast<float>(0.14 + 0.18 * pulse) * visFactor, 0.002f, 0.36f);
 
-        D2D1_POINT_2F pApex = D2D1::Point2F(
-            cx + static_cast<float>(std::cos(centerAng)) * innerR,
-            cy + static_cast<float>(std::sin(centerAng)) * innerR);
-        D2D1_POINT_2F pLeft = D2D1::Point2F(
-            cx + static_cast<float>(std::cos(centerAng - halfSpread)) * outerR,
-            cy + static_cast<float>(std::sin(centerAng - halfSpread)) * outerR);
-        D2D1_POINT_2F pRight = D2D1::Point2F(
-            cx + static_cast<float>(std::cos(centerAng + halfSpread)) * outerR,
-            cy + static_cast<float>(std::sin(centerAng + halfSpread)) * outerR);
-        D2D1_POINT_2F pTipMid = D2D1::Point2F(
-            cx + static_cast<float>(std::cos(centerAng)) * outerR,
-            cy + static_cast<float>(std::sin(centerAng)) * outerR);
+        brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, rayAlpha * 0.45f));
+        rt->DrawLine(D2D1::Point2F(cx + ca * r0, cy + sa * r0),
+                     D2D1::Point2F(cx + ca * rOuter, cy + sa * rOuter),
+                     brush, std::max(2.5f, radius * 0.24f));
 
-        ID2D1PathGeometry* coneGeo = nullptr;
-        if (FAILED(g_d2dFactory->CreatePathGeometry(&coneGeo)) || !coneGeo) continue;
-        ID2D1GeometrySink* sink = nullptr;
-        if (SUCCEEDED(coneGeo->Open(&sink)) && sink) {
-            sink->BeginFigure(pApex, D2D1_FIGURE_BEGIN_FILLED);
-            sink->AddLine(pLeft);
-            sink->AddLine(pRight);
-            sink->EndFigure(D2D1_FIGURE_END_CLOSED);
-            sink->Close();
-            sink->Release();
-
-            float rayAlpha = std::clamp(static_cast<float>(0.16 + 0.22 * pulse) * visFactor, 0.002f, 0.42f);
-            D2D1_GRADIENT_STOP stops[3] = {
-                {0.00f, D2D1::ColorF(1.0f, std::min(1.0f, base.g + 0.12f), std::min(1.0f, base.b + 0.15f), rayAlpha)},
-                {0.55f, D2D1::ColorF(base.r, base.g, base.b, rayAlpha * 0.42f)},
-                {1.00f, D2D1::ColorF(base.r, base.g, base.b, 0.0f)}
-            };
-            ID2D1GradientStopCollection* stopCol = nullptr;
-            if (SUCCEEDED(rt->CreateGradientStopCollection(stops, 3, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, &stopCol)) && stopCol) {
-                ID2D1LinearGradientBrush* linBrush = nullptr;
-                if (SUCCEEDED(rt->CreateLinearGradientBrush(
-                        D2D1::LinearGradientBrushProperties(pApex, pTipMid), stopCol, &linBrush)) && linBrush) {
-                    rt->FillGeometry(coneGeo, linBrush);
-                    linBrush->Release();
-                }
-                stopCol->Release();
-            }
-        }
-        coneGeo->Release();
+        brush->SetColor(D2D1::ColorF(1.0f, std::min(1.0f, base.g + 0.12f), std::min(1.0f, base.b + 0.15f), rayAlpha));
+        rt->DrawLine(D2D1::Point2F(cx + ca * r0, cy + sa * r0),
+                     D2D1::Point2F(cx + ca * rMid, cy + sa * rMid),
+                     brush, std::max(1.5f, radius * 0.11f));
     }
 }
 
@@ -5362,7 +6192,7 @@ void DrawSunBodyHighQuality(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
         }
         stopsCol->Release();
     }
-    DrawSunHighConeRays(rt, cx, cy, radius, sunCol, visFactor, timeSec);
+    DrawSunHighConeRays(rt, brush, cx, cy, radius, sunCol, visFactor, timeSec);
     brush->SetOpacity(1.0f);
     brush->SetColor(D2D1::ColorF(sunCol.r, sunCol.g, sunCol.b, std::clamp(sunCol.a * visFactor, 0.002f, 1.0f)));
     rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), radius, radius), brush);
@@ -5410,15 +6240,16 @@ void DrawMoonBodyHighQuality(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brus
     }
 }
 
-void DrawTopStaticCloudsLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                              const Settings& cfg, QualityTier tier, float cloudPct01, double timeSec,
+void DrawTopStaticCloudsLayer(CachedSurface& surf, const Settings& cfg, QualityTier tier, float cloudPct01, double timeSec,
                               bool hasCursor, float curRelX, float curRelY, bool& outCursorNearSky) {
     if (!cfg.topCloudCoverEnabled || cloudPct01 <= 0.01f) return;
     D2D1_COLOR_F base = cfg.hasCustomCloudsColor
         ? cfg.colorClouds
         : D2D1::ColorF(0.92f - cloudPct01 * 0.24f, 0.94f - cloudPct01 * 0.24f, 0.98f - cloudPct01 * 0.18f, 0.42f);
 
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsClouds);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float innerW = std::max(40.0f, mon.innerRightRel - mon.innerLeftRel);
         int slots = (tier == QualityTier::Low) ? 8 : ((tier == QualityTier::High) ? 16 : 12);
         int activeClusters = std::clamp(static_cast<int>(std::ceil(slots * cloudPct01)), 1, slots);
@@ -5441,13 +6272,12 @@ void DrawTopStaticCloudsLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* bru
             float alpha = std::clamp(base.a * (0.35f + cloudPct01 * 0.65f) * breathe * hoverFade, 0.002f, 0.72f);
             if (alpha <= 0.003f) continue;
 
-            DrawProceduralCloudCluster(rt, brush, tier, base, cx, cy, rx, ry, alpha, i + 101, timeSec);
+            DrawProceduralCloudCluster(surf, tier, base, cx, cy, rx, ry, alpha, i + 101, timeSec);
         }
     }
 }
 
-void DrawDriftingCloudsLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                             const Settings& cfg, QualityTier tier, float cloudPct01, float windVx, double timeSec,
+void DrawDriftingCloudsLayer(CachedSurface& surf, const Settings& cfg, QualityTier tier, float cloudPct01, float windVx, double timeSec,
                              bool hasCursor, float curRelX, float curRelY, bool& outCursorNearSky) {
     if (cloudPct01 <= 0.01f) return;
     D2D1_COLOR_F base = cfg.hasCustomCloudsColor
@@ -5456,7 +6286,9 @@ void DrawDriftingCloudsLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brus
     float driftSpeed = (std::abs(windVx) > 1.5f) ? windVx * 0.32f : 8.0f;
     float qScale = GetTierScale(tier);
 
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsClouds);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float innerW = std::max(40.0f, mon.innerRightRel - mon.innerLeftRel);
         float innerH = std::max(40.0f, mon.bottomLimitRelY - mon.innerTopRel);
         int puffCount = std::clamp(static_cast<int>((2.0f + cloudPct01 * 12.0f) * qScale), 1, 24);
@@ -5483,7 +6315,7 @@ void DrawDriftingCloudsLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brus
                 (0.88f + 0.12f * static_cast<float>(std::sin(timeSec * 0.7 + fi))) * totalFade,
                 0.002f, 0.68f);
 
-            DrawProceduralCloudCluster(rt, brush, tier, base, cx, cy, rx, ry, alpha, i + 17, timeSec);
+            DrawProceduralCloudCluster(surf, tier, base, cx, cy, rx, ry, alpha, i + 17, timeSec);
         }
     }
 }
@@ -5505,7 +6337,7 @@ void DrawSunLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush, const Se
     float baseVis = std::clamp(cloudDimFactor * (0.96f + 0.04f * static_cast<float>(std::sin(timeSec * (1.5 + uvT * 2.0)))), 0.18f, 1.0f);
     float glowMult = (tier == QualityTier::High) ? 3.8f : 3.2f;
 
-    size_t monCount = (cfg.celestialMonitorMode == CelestialMonitorMode::All) ? g_monitorRects.size() : 1;
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsCelestial);
     for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
         const auto& mon = g_monitorRects[mIdx];
         float radius = 0.0f;
@@ -5558,7 +6390,7 @@ void DrawSunLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush, const Se
         }
 
         if (tier == QualityTier::High) {
-            DrawSunHighConeRays(rt, cx, cy, radius, sunCol, visFactor, timeSec);
+            DrawSunHighConeRays(rt, brush, cx, cy, radius, sunCol, visFactor, timeSec);
         } else if (tier == QualityTier::Medium) {
             brush->SetOpacity(1.0f);
             brush->SetColor(D2D1::ColorF(sunCol.r, sunCol.g, sunCol.b, std::clamp(0.32f * visFactor, 0.002f, 0.55f)));
@@ -5596,7 +6428,7 @@ void DrawMoonLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush, const S
     double illum = 0.5 * (1.0 - std::cos(phase * 2.0 * kPi));
     float sideSign = (phase <= 0.5) ? 1.0f : -1.0f;
 
-    size_t monCount = (cfg.celestialMonitorMode == CelestialMonitorMode::All) ? g_monitorRects.size() : 1;
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsCelestial);
     for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
         const auto& mon = g_monitorRects[mIdx];
         float r = 0.0f;
@@ -5734,7 +6566,9 @@ void DrawSkyAmbientTintLayer(ID2D1DCRenderTarget* rt, const Settings& cfg,
     }
 
     float maxAlpha = std::clamp(static_cast<float>(cfg.skyAmbientTintOpacity) / 100.0f, 0.0f, 0.50f);
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         DrawVerticalGradientTint(rt, topCol, botCol,
                                  mon.left + mon.innerLeftRel, mon.left + mon.innerRightRel,
                                  mon.top + mon.innerTopRel, mon.top + mon.bottomLimitRelY, maxAlpha);
@@ -5745,10 +6579,13 @@ void DrawDustLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
                    const Settings& cfg, QualityTier tier, float strength, float windVx, double timeSec) {
     if (strength <= 0.004f) return;
     D2D1_COLOR_F base = cfg.hasCustomDustColor ? cfg.colorDust : D2D1::ColorF(0.84f, 0.68f, 0.45f, 0.28f);
-    float driftVx = (std::abs(windVx) > 20.0f) ? (windVx * 0.9f) : 75.0f;
-    int motes = std::clamp(static_cast<int>(36 * GetTierScale(tier)), 16, 80);
+    float gust = 1.0f + 0.42f * static_cast<float>(std::sin(timeSec * 1.4));
+    float driftVx = ((std::abs(windVx) > 20.0f) ? (windVx * 1.35f) : 130.0f) * gust;
+    int streaks = std::clamp(static_cast<int>(34 * GetTierScale(tier)), 14, 72);
 
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float rightX = mon.left + mon.innerRightRel;
         float topY = mon.top + mon.innerTopRel;
@@ -5757,41 +6594,39 @@ void DrawDustLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
         float innerH = std::max(40.0f, botY - topY);
 
         float bandTop = std::max(topY, botY - innerH * 0.14f);
-        D2D1_COLOR_F cTop = base;
-        cTop.a = 0.0f;
-        D2D1_COLOR_F cBot = base;
-        cBot.a = std::clamp(base.a * 0.85f, 0.05f, 0.30f);
+        D2D1_COLOR_F cTop = base; cTop.a = 0.0f;
+        D2D1_COLOR_F cBot = base; cBot.a = std::clamp(base.a * 0.80f, 0.05f, 0.28f);
         DrawVerticalGradientTint(rt, cTop, cBot, leftX, rightX, bandTop, botY, strength);
 
         brush->SetOpacity(1.0f);
-        for (int i = 0; i < motes; ++i) {
+        for (int i = 0; i < streaks; ++i) {
             uint32_t hx = static_cast<uint32_t>(i * 2654435761u + 131u);
             uint32_t hy = static_cast<uint32_t>(i * 19349663u + 577u);
             float u01 = static_cast<float>(hx & 0xFFFFu) / 65535.0f;
             float v01 = static_cast<float>(hy & 0xFFFFu) / 65535.0f;
-            float spdMul = 0.65f + (i % 4) * 0.22f;
+            float spdMul = 0.75f + (i % 4) * 0.25f;
             float rawX = std::fmod(u01 * innerW + static_cast<float>(timeSec) * driftVx * spdMul, innerW);
             if (rawX < 0.0f) rawX += innerW;
-            float rawY = std::fmod(v01 * innerH + static_cast<float>(timeSec) * 18.0f * spdMul +
-                                   static_cast<float>(std::sin(timeSec * 1.8 + i)) * 8.0f, innerH);
-            if (rawY < 0.0f) rawY += innerH;
+            float eddy = static_cast<float>(std::sin(timeSec * 3.2 + i * 1.1)) * 14.0f * mon.dpiScale;
+            float rawY = std::fmod(v01 * innerH + eddy + innerH, innerH);
             float px = leftX + rawX;
             float py = topY + rawY;
-            float fade = ComputeMonitorEdgeFade(mon, px, py, 28.0f);
-            float r = ((i % 3 == 0) ? 2.1f : 1.3f) * mon.dpiScale;
+            float fade = ComputeMonitorEdgeFade(mon, px, py, 32.0f);
+            float len = (6.0f + (i % 5) * 3.5f) * mon.dpiScale * ((driftVx >= 0.0f) ? 1.0f : -1.0f);
             brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, std::clamp(0.55f * strength * fade, 0.03f, 0.72f)));
-            rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), r * 1.4f, r * 0.85f), brush);
+            rt->DrawLine(D2D1::Point2F(px, py), D2D1::Point2F(px + len, py + eddy * 0.08f), brush, 1.3f * mon.dpiScale);
         }
     }
 }
 
-void DrawFogLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                  const Settings& cfg, QualityTier tier, float strength, double timeSec) {
-    if (strength <= 0.004f) return;
+void DrawFogLayer(CachedSurface& surf, const Settings& cfg, QualityTier tier, float strength, double timeSec) {
+    if (strength <= 0.004f || !surf.rt) return;
     D2D1_COLOR_F base = cfg.hasCustomFogColor ? cfg.colorFog : D2D1::ColorF(0.84f, 0.88f, 0.92f, 0.34f);
-    int wisps = (tier == QualityTier::Low) ? 4 : ((tier == QualityTier::High) ? 10 : 7);
+    int wisps = (tier == QualityTier::Low) ? 5 : ((tier == QualityTier::High) ? 12 : 8);
 
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float rightX = mon.left + mon.innerRightRel;
         float topY = mon.top + mon.innerTopRel;
@@ -5799,25 +6634,25 @@ void DrawFogLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
         float innerW = std::max(40.0f, rightX - leftX);
         float innerH = std::max(40.0f, botY - topY);
 
-        float bandTop = std::max(topY, botY - innerH * 0.22f);
-        D2D1_COLOR_F cTop = base;
-        cTop.a = 0.0f;
-        D2D1_COLOR_F cBot = base;
-        cBot.a = std::clamp(base.a * 0.70f, 0.05f, 0.30f);
-        DrawVerticalGradientTint(rt, cTop, cBot, leftX, rightX, bandTop, botY, strength);
+        float bandTop = std::max(topY, botY - innerH * 0.24f);
+        D2D1_COLOR_F cTop = base; cTop.a = 0.0f;
+        D2D1_COLOR_F cBot = base; cBot.a = std::clamp(base.a * 0.75f, 0.05f, 0.32f);
+        DrawVerticalGradientTint(surf.rt, cTop, cBot, leftX, rightX, bandTop, botY, strength);
 
-        float spanW = innerW + 260.0f * mon.dpiScale;
+        float spanW = innerW + 280.0f * mon.dpiScale;
         for (int i = 0; i < wisps; ++i) {
-            float speed = 9.0f + (i % 3) * 4.5f;
+            float dir = (i % 2 == 0) ? 1.0f : -0.65f;
+            float speed = (7.5f + (i % 3) * 3.5f) * dir;
             float rawX = std::fmod(i * (spanW / static_cast<float>(wisps)) + static_cast<float>(timeSec) * speed, spanW);
-            float cx = leftX - 130.0f * mon.dpiScale + rawX;
-            float cy = botY - (innerH * 0.04f) - ((i * 29) % 100) * 0.0014f * innerH;
-            float rx = (110.0f + (i % 3) * 45.0f) * mon.dpiScale;
-            float ry = (24.0f + (i % 2) * 14.0f) * mon.dpiScale;
+            if (rawX < 0.0f) rawX += spanW;
+            float cx = leftX - 140.0f * mon.dpiScale + rawX;
+            float cy = botY - (innerH * 0.03f) - ((i * 29) % 100) * 0.0016f * innerH;
+            float rx = (120.0f + (i % 3) * 50.0f) * mon.dpiScale;
+            float ry = (26.0f + (i % 2) * 16.0f) * mon.dpiScale;
             float edgeFade = ComputeMonitorEdgeFade(mon, cx, cy, rx * 0.85f);
-            float alpha = std::clamp(base.a * 0.55f * strength * edgeFade, 0.003f, 0.32f);
+            float alpha = std::clamp(base.a * 0.58f * strength * edgeFade, 0.003f, 0.34f);
             if (alpha <= 0.004f) continue;
-            DrawProceduralCloudCluster(rt, brush, tier, base, cx, cy, rx, ry, alpha, i + 41, timeSec, 3);
+            DrawProceduralCloudCluster(surf, tier, base, cx, cy, rx, ry, alpha, i + 41, timeSec, 3);
         }
     }
 }
@@ -5828,7 +6663,9 @@ void DrawSmogLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
     D2D1_COLOR_F base = cfg.hasCustomSmogColor ? cfg.colorSmog : D2D1::ColorF(0.54f, 0.48f, 0.40f, 0.34f);
     int ashCount = std::clamp(static_cast<int>(22 * GetTierScale(tier)), 10, 48);
 
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float rightX = mon.left + mon.innerRightRel;
         float topY = mon.top + mon.innerTopRel;
@@ -5836,27 +6673,30 @@ void DrawSmogLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
         float innerW = std::max(40.0f, rightX - leftX);
         float innerH = std::max(40.0f, botY - topY);
 
-        float bandTop = std::max(topY, botY - innerH * 0.18f);
-        D2D1_COLOR_F cTop = base;
-        cTop.a = 0.0f;
-        D2D1_COLOR_F cBot = base;
-        cBot.a = std::clamp(base.a * 0.90f, 0.06f, 0.36f);
+        float bandTop = std::max(topY, botY - innerH * 0.22f);
+        D2D1_COLOR_F cTop = base; cTop.a = 0.0f;
+        D2D1_COLOR_F cBot = base; cBot.a = std::clamp(base.a * 0.95f, 0.06f, 0.40f);
         DrawVerticalGradientTint(rt, cTop, cBot, leftX, rightX, bandTop, botY, strength);
 
         brush->SetOpacity(1.0f);
+        float riseSpan = innerH * 0.55f;
         for (int i = 0; i < ashCount; ++i) {
             uint32_t hx = static_cast<uint32_t>(i * 2246822519u + 73u);
             uint32_t hy = static_cast<uint32_t>(i * 374761393u + 199u);
             float u01 = static_cast<float>(hx & 0xFFFFu) / 65535.0f;
             float v01 = static_cast<float>(hy & 0xFFFFu) / 65535.0f;
-            float px = leftX + std::fmod(u01 * innerW + static_cast<float>(timeSec) * 6.5f +
-                                         static_cast<float>(std::sin(timeSec * 0.8 + i)) * 12.0f, innerW);
-            float py = (topY + innerH * 0.50f) + std::fmod(v01 * (innerH * 0.50f) +
-                                                           static_cast<float>(std::cos(timeSec * 0.7 + i * 1.4)) * 10.0f, innerH * 0.50f);
-            float fade = ComputeMonitorEdgeFade(mon, px, py, 24.0f);
-            float r = ((i % 4 == 0) ? 2.4f : 1.5f) * mon.dpiScale;
-            brush->SetColor(D2D1::ColorF(base.r * 0.75f, base.g * 0.72f, base.b * 0.68f, std::clamp(0.45f * strength * fade, 0.02f, 0.55f)));
-            rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), r, r), brush);
+            float riseProg = std::fmod(v01 + static_cast<float>(timeSec) * (0.04f + (i % 3) * 0.015f), 1.0f);
+            float px = leftX + std::fmod(u01 * innerW + static_cast<float>(std::sin(timeSec * 0.9 + i)) * 18.0f + innerW, innerW);
+            float py = botY - riseProg * riseSpan;
+            float fade = ComputeMonitorEdgeFade(mon, px, py, 24.0f) * (1.0f - riseProg * 0.75f);
+            float sz = ((i % 4 == 0) ? 2.6f : 1.7f) * mon.dpiScale;
+
+            D2D1::Matrix3x2F oldXf;
+            rt->GetTransform(&oldXf);
+            rt->SetTransform(D2D1::Matrix3x2F::Rotation(static_cast<float>(timeSec * 45.0 + i * 37), D2D1::Point2F(px, py)) * oldXf);
+            brush->SetColor(D2D1::ColorF(base.r * 0.65f, base.g * 0.62f, base.b * 0.58f, std::clamp(0.50f * strength * fade, 0.02f, 0.58f)));
+            rt->FillRectangle(D2D1::RectF(px - sz, py - sz * 0.65f, px + sz, py + sz * 0.65f), brush);
+            rt->SetTransform(oldXf);
         }
     }
 }
@@ -5869,7 +6709,9 @@ void DrawSmoothAurora(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
     float stepX = (tier == QualityTier::High) ? 10.0f : ((tier == QualityTier::Low) ? 40.0f : 12.0f);
 
     brush->SetOpacity(1.0f);
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float rightX = mon.left + mon.innerRightRel;
         float topBase = mon.top + mon.innerTopRel + 12.0f;
@@ -5902,16 +6744,16 @@ void DrawSmoothMirage(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
     float stepX = (tier == QualityTier::Low) ? 20.0f : 12.0f;
 
     brush->SetOpacity(1.0f);
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float rightX = mon.left + mon.innerRightRel;
         float botY = mon.top + mon.bottomLimitRelY;
         float bandH = std::max(45.0f, (mon.bottomLimitRelY - mon.innerTopRel) * 0.14f);
         float topY = std::max(mon.top + mon.innerTopRel, botY - bandH);
-        D2D1_COLOR_F topCol = base;
-        topCol.a = 0.0f;
-        D2D1_COLOR_F botCol = base;
-        botCol.a = std::clamp(base.a * strength, 0.0f, 0.55f);
+        D2D1_COLOR_F topCol = base; topCol.a = 0.0f;
+        D2D1_COLOR_F botCol = base; botCol.a = std::clamp(base.a * strength, 0.0f, 0.55f);
         DrawVerticalGradientTint(rt, topCol, botCol, leftX, rightX, topY, botY, 1.0f);
 
         brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, std::clamp(base.a * 0.75f * strength, 0.0f, 0.5f)));
@@ -5956,9 +6798,11 @@ void DrawBranchedLightning(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
 }
 
 void DrawThermalLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                      QualityTier tier, bool frostOn, bool heatOn, float strength, double timeSec) {
+                      const Settings& cfg, QualityTier tier, bool frostOn, bool heatOn, float strength, double timeSec) {
     if (strength <= 0.004f) return;
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float rightX = mon.left + mon.innerRightRel;
         float topY = mon.top + mon.innerTopRel;
@@ -6038,11 +6882,13 @@ void DrawThermalLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
 }
 
 void DrawNightStarsLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                           QualityTier tier, float strength, double timeSec) {
+                           const Settings& cfg, QualityTier tier, float strength, double timeSec) {
     if (strength <= 0.004f) return;
     int starsCount = std::clamp(static_cast<int>(28 * GetTierScale(tier)), 12, 65);
     brush->SetOpacity(1.0f);
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float innerW = std::max(40.0f, mon.innerRightRel - mon.innerLeftRel);
         float skyH = std::max(40.0f, (mon.bottomLimitRelY - mon.innerTopRel) * 0.45f);
         for (int i = 0; i < starsCount; ++i) {
@@ -6070,29 +6916,28 @@ void DrawAirQualityLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
                 ? D2D1::ColorF(0.96f, 0.56f, 0.24f, 0.62f)
                 : D2D1::ColorF(0.92f, 0.30f, 0.30f, 0.68f)));
 
-    int motes = std::clamp(static_cast<int>((18.0f + aqiNorm * 38.0f) * GetTierScale(tier)), 12, 72);
+    int motes = std::clamp(static_cast<int>((22.0f + aqiNorm * 44.0f) * GetTierScale(tier)), 14, 84);
     brush->SetOpacity(1.0f);
 
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
-        float rightX = mon.left + mon.innerRightRel;
         float topY = mon.top + mon.innerTopRel;
-        float botY = mon.top + mon.bottomLimitRelY;
-        float innerW = std::max(40.0f, rightX - leftX);
-        float innerH = std::max(40.0f, botY - topY);
+        float innerW = std::max(40.0f, mon.innerRightRel - mon.innerLeftRel);
+        float innerH = std::max(40.0f, mon.bottomLimitRelY - mon.innerTopRel);
 
         for (int i = 0; i < motes; ++i) {
             uint32_t hx = static_cast<uint32_t>(i * 2654435761u + 1013904223u);
             uint32_t hy = static_cast<uint32_t>(i * 1664525u + 22695477u);
             float u01 = static_cast<float>(hx & 0xFFFFu) / 65535.0f;
             float v01 = static_cast<float>(hy & 0xFFFFu) / 65535.0f;
-            float mx = leftX + std::fmod(u01 * innerW + static_cast<float>(timeSec) * 10.0f +
-                                         static_cast<float>(std::sin(timeSec * 1.1 + i)) * 14.0f, innerW);
-            float my = topY + std::fmod(v01 * innerH +
-                                        static_cast<float>(std::cos(timeSec * 0.9 + i * 1.7)) * 12.0f, innerH);
+            float mx = leftX + u01 * innerW + static_cast<float>(std::sin(timeSec * 0.55 + i * 1.9)) * 3.5f;
+            float my = topY + v01 * innerH + static_cast<float>(std::cos(timeSec * 0.45 + i * 2.3)) * 3.5f;
             float fade = ComputeMonitorEdgeFade(mon, mx, my, 24.0f);
-            float r = ((i % 4 == 0) ? 2.5f : 1.7f) * mon.dpiScale;
-            brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, std::clamp(0.42f * strength * aqiNorm * fade, 0.03f, 0.68f)));
+            float shimmer = 0.45f + 0.55f * static_cast<float>(std::sin(timeSec * 2.4 + i * 1.3));
+            float r = 1.25f * mon.dpiScale;
+            brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, std::clamp(0.46f * strength * aqiNorm * shimmer * fade, 0.03f, 0.68f)));
             rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(mx, my), r, r), brush);
         }
     }
@@ -6101,10 +6946,12 @@ void DrawAirQualityLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
 void DrawPollenLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
                      const Settings& cfg, QualityTier tier, float strength, double timeSec) {
     if (strength <= 0.004f) return;
-    int count = std::clamp(static_cast<int>(24 * GetTierScale(tier)), 10, 56);
+    int count = std::clamp(static_cast<int>(20 * GetTierScale(tier)), 8, 48);
     D2D1_COLOR_F base = cfg.hasCustomPollenColor ? cfg.colorPollen : D2D1::ColorF(0.97f, 0.89f, 0.42f, 0.72f);
     brush->SetOpacity(1.0f);
-    for (const auto& mon : g_monitorRects) {
+    size_t monCount = GetActiveMonitorCount(cfg.monitorsEffects);
+    for (size_t mIdx = 0; mIdx < monCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
         float leftX = mon.left + mon.innerLeftRel;
         float topY = mon.top + mon.innerTopRel;
         float innerW = std::max(40.0f, mon.innerRightRel - mon.innerLeftRel);
@@ -6114,13 +6961,16 @@ void DrawPollenLayer(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
             uint32_t hy = static_cast<uint32_t>(i * 374761393u + 668265263u);
             float u01 = static_cast<float>(hx & 0xFFFFu) / 65535.0f;
             float v01 = static_cast<float>(hy & 0xFFFFu) / 65535.0f;
-            float px = leftX + std::fmod(u01 * innerW + static_cast<float>(timeSec) * 11.0f +
-                                         static_cast<float>(std::sin(timeSec * 1.2 + i * 1.9)) * 20.0f, innerW);
-            float py = topY + std::fmod(v01 * innerH +
-                                        static_cast<float>(std::cos(timeSec * 1.0 + i * 2.3)) * 18.0f, innerH);
+            float px = leftX + std::fmod(u01 * innerW + static_cast<float>(timeSec) * 12.0f +
+                                         static_cast<float>(std::sin(timeSec * 0.9 + i * 1.9)) * 28.0f + innerW, innerW);
+            float py = topY + std::fmod(v01 * innerH + static_cast<float>(timeSec) * 4.0f +
+                                        static_cast<float>(std::cos(timeSec * 0.8 + i * 2.3)) * 24.0f + innerH, innerH);
             float fade = ComputeMonitorEdgeFade(mon, px, py, 28.0f);
-            float r = ((tier != QualityTier::Low && i % 3 == 0) ? 2.8f : 2.0f) * mon.dpiScale;
-            brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, std::clamp(base.a * strength * fade, 0.03f, 0.85f)));
+            float r = ((tier != QualityTier::Low && i % 3 == 0) ? 2.6f : 1.9f) * mon.dpiScale;
+            float a = std::clamp(base.a * strength * fade, 0.03f, 0.85f);
+            brush->SetColor(D2D1::ColorF(base.r, base.g, base.b, a * 0.26f));
+            rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), r * 2.4f, r * 2.4f), brush);
+            brush->SetColor(D2D1::ColorF(1.0f, 0.97f, 0.78f, a));
             rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), r, r), brush);
         }
     }
@@ -6179,6 +7029,107 @@ void DrawInfoIconButton(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
     rt->DrawTextW(L"i", 1, g_hudPillFormat, r, brush);
 
     outCtrls.push_back(InteractiveControl{r, L"toggle_sources_view", L"i", D2D1::ColorF(0, 0, 0, 0), L""});
+}
+
+void DrawOriginMarker(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                      MetricOrigin origin, float cx, float cy, float r) {
+    brush->SetOpacity(1.0f);
+    if (origin == MetricOrigin::Primary) {
+        brush->SetColor(D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.95f));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r, r), brush);
+    } else if (origin == MetricOrigin::Fallback) {
+        brush->SetColor(D2D1::ColorF(0.35f, 0.72f, 1.0f, 0.95f));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r, r), brush);
+    } else if (origin == MetricOrigin::Local) {
+        brush->SetColor(D2D1::ColorF(0.76f, 0.54f, 1.0f, 0.95f));
+        D2D1::Matrix3x2F oldXf;
+        rt->GetTransform(&oldXf);
+        rt->SetTransform(D2D1::Matrix3x2F::Rotation(45.0f, D2D1::Point2F(cx, cy)) * oldXf);
+        rt->FillRectangle(D2D1::RectF(cx - r * 0.9f, cy - r * 0.9f, cx + r * 0.9f, cy + r * 0.9f), brush);
+        rt->SetTransform(oldXf);
+    } else {
+        brush->SetColor(D2D1::ColorF(0.55f, 0.60f, 0.68f, 0.65f));
+        rt->DrawLine(D2D1::Point2F(cx - r, cy), D2D1::Point2F(cx + r, cy), brush, 1.4f);
+    }
+}
+
+void DrawOriginLegendBar(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                         const Settings& cfg, D2D1_RECT_F rect) {
+    float w = rect.right - rect.left;
+    float cy = (rect.top + rect.bottom) * 0.5f;
+    float segW = w / 4.0f;
+    float dotR = 3.2f * g_primaryDpiScale;
+
+    struct LegItem { MetricOrigin o; const wchar_t* lbl; };
+    LegItem items[4] = {
+        {MetricOrigin::Primary,     L"Primary"},
+        {MetricOrigin::Fallback,    L"Fallback"},
+        {MetricOrigin::Local,       L"Local (~)"},
+        {MetricOrigin::Unavailable, L"N/A"}
+    };
+    g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+    for (int i = 0; i < 4; ++i) {
+        float x0 = rect.left + i * segW + 6.0f;
+        DrawOriginMarker(rt, brush, items[i].o, x0 + dotR, cy, dotR);
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.72f));
+        rt->DrawTextW(items[i].lbl, static_cast<UINT32>(wcslen(items[i].lbl)), g_hudPillFormat,
+                      D2D1::RectF(x0 + dotR * 2.0f + 5.0f, rect.top, rect.left + (i + 1) * segW - 2.0f, rect.bottom),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    }
+    g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+}
+
+void DrawAutoFitStatusPill(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                           D2D1_RECT_F rect, const wchar_t* text, D2D1_COLOR_F rangeCol,
+                           float targetFontPx) {
+    if (!text || !text[0] || !g_dwriteFactory) return;
+    D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(rect, 6.0f, 6.0f);
+    brush->SetOpacity(1.0f);
+    brush->SetColor(D2D1::ColorF(rangeCol.r, rangeCol.g, rangeCol.b, 0.22f));
+    rt->FillRoundedRectangle(rr, brush);
+    brush->SetColor(D2D1::ColorF(rangeCol.r, rangeCol.g, rangeCol.b, 0.85f));
+    rt->DrawRoundedRectangle(rr, brush, 1.15f);
+
+    float availW = std::max(12.0f, (rect.right - rect.left) - 8.0f);
+    float availH = std::max(10.0f, (rect.bottom - rect.top) - 2.0f);
+    UINT32 len = static_cast<UINT32>(wcslen(text));
+
+    float chosenSize = std::min(targetFontPx, availH * 0.86f);
+    IDWriteTextFormat* fitFmt = nullptr;
+    IDWriteTextLayout* layout = nullptr;
+    if (SUCCEEDED(g_dwriteFactory->CreateTextFormat(
+            L"Segoe UI", nullptr, DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL,
+            DWRITE_FONT_STRETCH_NORMAL, std::max(8.5f, chosenSize), L"en-US", &fitFmt)) && fitFmt) {
+        fitFmt->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        fitFmt->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        fitFmt->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+        if (SUCCEEDED(g_dwriteFactory->CreateTextLayout(text, len, fitFmt, 1000.0f, availH, &layout)) && layout) {
+            DWRITE_TEXT_METRICS tm = {};
+            if (SUCCEEDED(layout->GetMetrics(&tm)) && tm.width > availW && tm.width > 1.0f) {
+                float scaled = std::max(8.5f, chosenSize * (availW / tm.width) * 0.96f);
+                layout->Release();
+                layout = nullptr;
+                fitFmt->Release();
+                fitFmt = nullptr;
+                if (SUCCEEDED(g_dwriteFactory->CreateTextFormat(
+                        L"Segoe UI", nullptr, DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL,
+                        DWRITE_FONT_STRETCH_NORMAL, scaled, L"en-US", &fitFmt)) && fitFmt) {
+                    fitFmt->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+                    fitFmt->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+                    fitFmt->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+                }
+            }
+            if (layout) layout->Release();
+        }
+        if (fitFmt) {
+            brush->SetColor(D2D1::ColorF(
+                std::min(1.0f, rangeCol.r * 0.55f + 0.45f),
+                std::min(1.0f, rangeCol.g * 0.55f + 0.45f),
+                std::min(1.0f, rangeCol.b * 0.55f + 0.45f), 0.98f));
+            rt->DrawTextW(text, len, fitFmt, rect, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+            fitFmt->Release();
+        }
+    }
 }
 
 void DrawOutlinedTextCentered(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
@@ -6468,16 +7419,18 @@ void DrawFillingRainDropIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brus
         brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.16f));
         rt->FillGeometry(dropGeo, brush);
 
-        float clampedFill = std::clamp(fill01, 0.0f, 1.0f);
-        if (clampedFill > 0.01f) {
-            float waveShift = static_cast<float>(std::sin(timeSec * 3.0)) * 1.4f;
-            float fillTopY = botY - h * clampedFill + waveShift;
-            rt->PushAxisAlignedClip(D2D1::RectF(cx - bulbR - 2.0f, fillTopY, cx + bulbR + 2.0f, botY + 2.0f),
-                                   D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-            brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.92f));
-            rt->FillGeometry(dropGeo, brush);
-            rt->PopAxisAlignedClip();
-        }
+        float clampedFill = std::clamp(fill01, 0.18f, 1.0f);
+        float waveShift = static_cast<float>(std::sin(timeSec * 3.4)) * 2.0f;
+        float fillTopY = botY - h * clampedFill + waveShift;
+        rt->PushAxisAlignedClip(D2D1::RectF(cx - bulbR - 2.0f, fillTopY, cx + bulbR + 2.0f, botY + 2.0f),
+                               D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+        brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, (fill01 > 0.01f) ? 0.92f : 0.42f));
+        rt->FillGeometry(dropGeo, brush);
+        rt->PopAxisAlignedClip();
+
+        float glintA = 0.35f + 0.35f * static_cast<float>(std::sin(timeSec * 2.6));
+        brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, glintA));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - bulbR * 0.32f, bulbCy - bulbR * 0.18f), bulbR * 0.18f, bulbR * 0.28f), brush);
 
         brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.90f));
         rt->DrawGeometry(dropGeo, brush, 1.4f);
@@ -6488,21 +7441,24 @@ void DrawFillingRainDropIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brus
 void DrawHumidityCircularGauge(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
                              float cx, float cy, float r, double fill01, double timeSec) {
     float strokeW = std::max(2.6f, r * 0.24f);
+    float breath = 1.0f + 0.05f * static_cast<float>(std::sin(timeSec * 2.6));
+    float arcR = r * breath;
     brush->SetOpacity(1.0f);
     rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r, r),
                     (brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.16f)), brush), strokeW);
 
     double clamped = std::clamp(fill01, 0.0, 2.0);
     double firstLap = std::min(1.0, clamped);
+    float pulseAlpha = 0.78f + 0.20f * static_cast<float>(std::sin(timeSec * 3.1));
     if (firstLap > 0.005) {
         float endDeg = -90.0f + static_cast<float>(firstLap * 360.0);
-        DrawArcSegment(rt, brush, cx, cy, r, -90.0f, endDeg, strokeW, D2D1::ColorF(0.32f, 0.78f, 1.0f, 0.92f));
+        DrawArcSegment(rt, brush, cx, cy, arcR, -90.0f, endDeg, strokeW, D2D1::ColorF(0.32f, 0.78f, 1.0f, pulseAlpha));
     }
     if (clamped > 1.005) {
         double secondLap = clamped - 1.0;
-        float pulse = 0.88f + 0.12f * static_cast<float>(std::sin(timeSec * 3.5));
+        float pulse = 0.85f + 0.15f * static_cast<float>(std::sin(timeSec * 3.8));
         float endDeg2 = -90.0f + static_cast<float>(secondLap * 360.0);
-        DrawArcSegment(rt, brush, cx, cy, r, -90.0f, endDeg2, strokeW + 0.8f,
+        DrawArcSegment(rt, brush, cx, cy, arcR, -90.0f, endDeg2, strokeW + 0.8f,
                        D2D1::ColorF(0.18f, 0.96f, 0.88f, pulse));
     }
 }
@@ -6524,7 +7480,7 @@ void DrawFogIndicatorIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
 }
 
 void DrawDewThermometerIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
-                            float cx, float topY, float h, double dewC) {
+                            float cx, float topY, float h, double dewC, double timeSec) {
     if (h < 10.0f) return;
     float bulbR = std::max(3.5f, h * 0.20f);
     float bulbCy = topY + h - bulbR;
@@ -6537,11 +7493,17 @@ void DrawDewThermometerIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
     rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - tubeW * 0.5f, tubeTop, cx + tubeW * 0.5f, tubeBot), tubeW * 0.5f, tubeW * 0.5f), brush);
     rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, bulbCy), bulbR, bulbR), brush);
 
-    float fill01 = std::clamp(static_cast<float>((dewC + 10.0) / 40.0), 0.12f, 1.0f);
+    float breath = 0.06f * static_cast<float>(std::sin(timeSec * 2.4));
+    float fill01 = std::clamp(static_cast<float>((dewC + 10.0) / 40.0) + breath, 0.14f, 1.0f);
     float colTop = bulbCy - (bulbCy - tubeTop) * fill01;
     D2D1_COLOR_F liqCol = (dewC <= 2.0)
         ? D2D1::ColorF(0.32f, 0.78f, 1.0f, 0.95f)
         : D2D1::ColorF(0.98f, 0.56f, 0.24f, 0.95f);
+
+    float glowPulse = 0.25f + 0.20f * static_cast<float>(std::sin(timeSec * 2.8));
+    brush->SetColor(D2D1::ColorF(liqCol.r, liqCol.g, liqCol.b, glowPulse));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, bulbCy), bulbR * 1.45f, bulbR * 1.45f), brush);
+
     brush->SetColor(liqCol);
     rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - tubeW * 0.32f, colTop, cx + tubeW * 0.32f, bulbCy), tubeW * 0.32f, tubeW * 0.32f), brush);
     rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, bulbCy), bulbR * 0.72f, bulbR * 0.72f), brush);
@@ -6682,9 +7644,388 @@ void DrawAnimatedWaveColumn(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
     geo->Release();
 }
 
+// --- ACTIO VECTOR VISUALIZATIONS ---
+
+void DrawActioAriMaskIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                          float cx, float cy, float sz, int riskLevel, D2D1_COLOR_F col, double timeSec) {
+    // riskLevel: 0=Low, 1=Moderate, 2=High
+    brush->SetOpacity(1.0f);
+    float mw = sz * 0.72f;
+    float mh = sz * 0.44f;
+    float maskAlpha = (riskLevel == 0) ? 0.42f : ((riskLevel == 1) ? 0.75f : 0.96f);
+
+    // Ear straps
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, maskAlpha * 0.75f));
+    rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx - mw * 0.56f, cy), mw * 0.16f, mh * 0.36f), brush, 1.4f);
+    rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx + mw * 0.56f, cy), mw * 0.16f, mh * 0.36f), brush, 1.4f);
+
+    // Mask body
+    D2D1_ROUNDED_RECT mrr = D2D1::RoundedRect(
+        D2D1::RectF(cx - mw * 0.5f, cy - mh * 0.5f, cx + mw * 0.5f, cy + mh * 0.5f), 6.0f, 6.0f);
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, maskAlpha * 0.25f));
+    rt->FillRoundedRectangle(mrr, brush);
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, maskAlpha));
+    rt->DrawRoundedRectangle(mrr, brush, 1.7f);
+
+    // Pleat lines
+    for (int i = -1; i <= 1; ++i) {
+        float ly = cy + i * mh * 0.22f;
+        rt->DrawLine(D2D1::Point2F(cx - mw * 0.34f, ly), D2D1::Point2F(cx + mw * 0.34f, ly), brush, 1.1f);
+    }
+
+    // Virus particles around mask (only for Moderate/High)
+    int virusCount = (riskLevel == 2) ? 5 : ((riskLevel == 1) ? 2 : 0);
+    for (int v = 0; v < virusCount; ++v) {
+        double ang = (2.0 * kPi * v) / std::max(1, virusCount) + timeSec * (riskLevel == 2 ? 0.9 : 0.45);
+        float dist = sz * (0.48f + 0.06f * static_cast<float>(std::sin(timeSec * 3.0 + v)));
+        float vx = cx + static_cast<float>(std::cos(ang)) * dist;
+        float vy = cy + static_cast<float>(std::sin(ang)) * (dist * 0.72f);
+        float vr = sz * (riskLevel == 2 ? 0.095f : 0.075f);
+        float va = (riskLevel == 2) ? (0.75f + 0.25f * static_cast<float>(std::sin(timeSec * 4.5 + v))) : 0.58f;
+        brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, va));
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(vx, vy), vr, vr), brush);
+        for (int sp = 0; sp < 6; ++sp) {
+            double sa = (2.0 * kPi * sp) / 6.0;
+            rt->DrawLine(D2D1::Point2F(vx, vy),
+                         D2D1::Point2F(vx + static_cast<float>(std::cos(sa)) * vr * 1.75f,
+                                       vy + static_cast<float>(std::sin(sa)) * vr * 1.75f),
+                         brush, 1.1f);
+        }
+    }
+}
+
+void DrawActioMeteoHeadIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                            float cx, float cy, float sz, int stressLevel, bool kpStorm, D2D1_COLOR_F col, double timeSec) {
+    // stressLevel: 0=Calm, 1=Moderate, 2=High
+    brush->SetOpacity(1.0f);
+    float headR = sz * 0.28f;
+    float headCy = cy - sz * 0.06f;
+
+    // Shoulders
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.24f));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, headCy + headR * 1.65f), headR * 1.45f, headR * 0.72f), brush);
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.85f));
+    rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, headCy + headR * 1.65f), headR * 1.45f, headR * 0.72f), brush, 1.4f);
+
+    // Head
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.30f));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, headCy), headR, headR * 1.12f), brush);
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.92f));
+    rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, headCy), headR, headR * 1.12f), brush, 1.6f);
+
+    // Field stress waves around head
+    int waves = (stressLevel == 2) ? 3 : ((stressLevel == 1) ? 2 : 0);
+    for (int w = 0; w < waves; ++w) {
+        float phase = std::fmod(static_cast<float>(timeSec) * (stressLevel == 2 ? 1.4f : 0.8f) + w * 0.33f, 1.0f);
+        float wr = headR * (1.25f + phase * 1.15f);
+        float wa = (1.0f - phase) * (stressLevel == 2 ? 0.92f : 0.65f);
+        DrawArcSegment(rt, brush, cx, headCy, wr, -150.0f, -30.0f, 1.6f, D2D1::ColorF(col.r, col.g, col.b, wa));
+    }
+
+    // Kp lightning bolt accent
+    if (kpStorm) {
+        brush->SetColor(D2D1::ColorF(1.0f, 0.86f, 0.25f, 0.95f));
+        float bx = cx + headR * 1.25f;
+        float by = headCy - headR * 0.95f;
+        rt->DrawLine(D2D1::Point2F(bx, by), D2D1::Point2F(bx - 4.0f, by + 6.0f), brush, 1.8f);
+        rt->DrawLine(D2D1::Point2F(bx - 4.0f, by + 6.0f), D2D1::Point2F(bx + 1.0f, by + 6.0f), brush, 1.8f);
+        rt->DrawLine(D2D1::Point2F(bx + 1.0f, by + 6.0f), D2D1::Point2F(bx - 3.0f, by + 13.0f), brush, 1.8f);
+    }
+}
+
+void DrawActioCarWashIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                          float cx, float cy, float sz, D2D1_COLOR_F roadCol, bool washOk, double timeSec) {
+    brush->SetOpacity(1.0f);
+    float carCx = cx - sz * 0.16f;
+    float carW = sz * 0.62f;
+    float carH = sz * 0.24f;
+    float carBot = cy + sz * 0.22f;
+
+    // Road line colored by driving status
+    brush->SetColor(D2D1::ColorF(roadCol.r, roadCol.g, roadCol.b, 0.90f));
+    rt->DrawLine(D2D1::Point2F(carCx - carW * 0.68f, carBot + 4.0f),
+                 D2D1::Point2F(carCx + carW * 0.68f, carBot + 4.0f), brush, 2.2f);
+
+    // Car body + cabin
+    D2D1_ROUNDED_RECT bodyRr = D2D1::RoundedRect(
+        D2D1::RectF(carCx - carW * 0.5f, carBot - carH, carCx + carW * 0.5f, carBot), 4.0f, 4.0f);
+    brush->SetColor(D2D1::ColorF(roadCol.r, roadCol.g, roadCol.b, 0.28f));
+    rt->FillRoundedRectangle(bodyRr, brush);
+    brush->SetColor(D2D1::ColorF(0.92f, 0.96f, 1.0f, 0.90f));
+    rt->DrawRoundedRectangle(bodyRr, brush, 1.5f);
+
+    D2D1_ROUNDED_RECT cabRr = D2D1::RoundedRect(
+        D2D1::RectF(carCx - carW * 0.30f, carBot - carH * 1.72f, carCx + carW * 0.28f, carBot - carH + 1.0f), 4.0f, 4.0f);
+    brush->SetColor(D2D1::ColorF(0.45f, 0.78f, 1.0f, 0.25f));
+    rt->FillRoundedRectangle(cabRr, brush);
+    brush->SetColor(D2D1::ColorF(0.92f, 0.96f, 1.0f, 0.90f));
+    rt->DrawRoundedRectangle(cabRr, brush, 1.4f);
+
+    // Wheels
+    float wr = carH * 0.38f;
+    brush->SetColor(D2D1::ColorF(0.90f, 0.94f, 1.0f, 0.95f));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(carCx - carW * 0.28f, carBot), wr, wr), brush);
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(carCx + carW * 0.28f, carBot), wr, wr), brush);
+
+    // Sponge + bubbles on the right
+    float spCx = cx + sz * 0.36f;
+    float spCy = cy + sz * 0.04f;
+    float spW = sz * 0.24f;
+    float spH = sz * 0.16f;
+    float spA = washOk ? 0.95f : 0.28f;
+    D2D1_ROUNDED_RECT spRr = D2D1::RoundedRect(
+        D2D1::RectF(spCx - spW * 0.5f, spCy - spH * 0.5f, spCx + spW * 0.5f, spCy + spH * 0.5f), 3.0f, 3.0f);
+    brush->SetColor(D2D1::ColorF(1.0f, 0.85f, 0.28f, spA * 0.45f));
+    rt->FillRoundedRectangle(spRr, brush);
+    brush->SetColor(D2D1::ColorF(1.0f, 0.85f, 0.28f, spA));
+    rt->DrawRoundedRectangle(spRr, brush, 1.4f);
+
+    if (washOk) {
+        for (int b = 0; b < 3; ++b) {
+            float rise = std::fmod(static_cast<float>(timeSec) * 0.85f + b * 0.33f, 1.0f);
+            float bx = spCx + (b - 1) * 5.0f;
+            float by = spCy - spH * 0.6f - rise * sz * 0.24f;
+            brush->SetColor(D2D1::ColorF(0.55f, 0.88f, 1.0f, (1.0f - rise) * 0.90f));
+            rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(bx, by), 2.3f, 2.3f), brush, 1.2f);
+        }
+    } else {
+        brush->SetColor(D2D1::ColorF(0.92f, 0.34f, 0.34f, 0.72f));
+        rt->DrawLine(D2D1::Point2F(spCx - spW * 0.65f, spCy - spH * 0.75f),
+                     D2D1::Point2F(spCx + spW * 0.65f, spCy + spH * 0.75f), brush, 1.5f);
+    }
+}
+
+void DrawActioSportIcons(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                         D2D1_RECT_F box, float runAlpha, float bikeAlpha, float courtAlpha) {
+    float w = box.right - box.left;
+    float cy = (box.top + box.bottom) * 0.5f;
+    float segW = w / 3.0f;
+    float r = std::min(segW * 0.36f, (box.bottom - box.top) * 0.40f);
+    brush->SetOpacity(1.0f);
+
+    // 1. Running (stick runner)
+    {
+        float cx = box.left + segW * 0.5f;
+        D2D1_COLOR_F c = D2D1::ColorF(0.28f, 0.88f, 0.55f, runAlpha);
+        brush->SetColor(c);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + r * 0.20f, cy - r * 0.62f), r * 0.22f, r * 0.22f), brush);
+        rt->DrawLine(D2D1::Point2F(cx + r * 0.10f, cy - r * 0.38f), D2D1::Point2F(cx - r * 0.10f, cy + r * 0.16f), brush, 2.0f);
+        rt->DrawLine(D2D1::Point2F(cx + r * 0.05f, cy - r * 0.22f), D2D1::Point2F(cx + r * 0.45f, cy - r * 0.06f), brush, 1.7f);
+        rt->DrawLine(D2D1::Point2F(cx + r * 0.05f, cy - r * 0.22f), D2D1::Point2F(cx - r * 0.38f, cy - r * 0.05f), brush, 1.7f);
+        rt->DrawLine(D2D1::Point2F(cx - r * 0.10f, cy + r * 0.16f), D2D1::Point2F(cx + r * 0.36f, cy + r * 0.68f), brush, 1.9f);
+        rt->DrawLine(D2D1::Point2F(cx - r * 0.10f, cy + r * 0.16f), D2D1::Point2F(cx - r * 0.48f, cy + r * 0.56f), brush, 1.9f);
+    }
+
+    // 2. Cycling (bicycle)
+    {
+        float cx = box.left + segW * 1.5f;
+        D2D1_COLOR_F c = D2D1::ColorF(0.38f, 0.80f, 1.0f, bikeAlpha);
+        brush->SetColor(c);
+        float wr = r * 0.34f;
+        float wy = cy + r * 0.28f;
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx - r * 0.46f, wy), wr, wr), brush, 1.7f);
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx + r * 0.46f, wy), wr, wr), brush, 1.7f);
+        rt->DrawLine(D2D1::Point2F(cx - r * 0.46f, wy), D2D1::Point2F(cx - r * 0.05f, cy - r * 0.22f), brush, 1.5f);
+        rt->DrawLine(D2D1::Point2F(cx - r * 0.05f, cy - r * 0.22f), D2D1::Point2F(cx + r * 0.46f, wy), brush, 1.5f);
+        rt->DrawLine(D2D1::Point2F(cx - r * 0.46f, wy), D2D1::Point2F(cx + r * 0.05f, wy), brush, 1.5f);
+        rt->DrawLine(D2D1::Point2F(cx + r * 0.24f, cy - r * 0.35f), D2D1::Point2F(cx + r * 0.46f, wy), brush, 1.5f);
+    }
+
+    // 3. Tennis / Golf (racket + ball)
+    {
+        float cx = box.left + segW * 2.5f;
+        D2D1_COLOR_F c = D2D1::ColorF(0.98f, 0.84f, 0.32f, courtAlpha);
+        brush->SetColor(c);
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx - r * 0.14f, cy - r * 0.22f), r * 0.34f, r * 0.44f), brush, 1.7f);
+        rt->DrawLine(D2D1::Point2F(cx + r * 0.08f, cy + r * 0.16f), D2D1::Point2F(cx + r * 0.44f, cy + r * 0.64f), brush, 2.2f);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + r * 0.36f, cy - r * 0.32f), r * 0.15f, r * 0.15f), brush);
+    }
+}
+
+void DrawActioFishingIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                          float cx, float cy, float sz, D2D1_COLOR_F col, bool isPeak, double timeSec) {
+    brush->SetOpacity(1.0f);
+    float waterY = cy + sz * 0.14f;
+    float bob = isPeak ? (static_cast<float>(std::sin(timeSec * 5.2)) * 2.6f) : (static_cast<float>(std::sin(timeSec * 1.8)) * 1.0f);
+
+    // Rod & line
+    brush->SetColor(D2D1::ColorF(0.88f, 0.92f, 0.98f, 0.85f));
+    rt->DrawLine(D2D1::Point2F(cx - sz * 0.48f, cy + sz * 0.05f),
+                 D2D1::Point2F(cx + sz * 0.08f, cy - sz * 0.44f), brush, 1.8f);
+    brush->SetColor(D2D1::ColorF(0.75f, 0.88f, 1.0f, 0.65f));
+    rt->DrawLine(D2D1::Point2F(cx + sz * 0.08f, cy - sz * 0.44f),
+                 D2D1::Point2F(cx + sz * 0.08f, waterY + bob), brush, 1.1f);
+
+    // Bobber
+    brush->SetColor(D2D1::ColorF(1.0f, 0.36f, 0.30f, 0.95f));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + sz * 0.08f, waterY + bob), 3.4f, 4.4f), brush);
+
+    // Water wave
+    brush->SetColor(D2D1::ColorF(0.35f, 0.78f, 1.0f, 0.78f));
+    rt->DrawLine(D2D1::Point2F(cx - sz * 0.46f, waterY + 2.0f),
+                 D2D1::Point2F(cx + sz * 0.46f, waterY + 2.0f), brush, 1.5f);
+
+    // Fish silhouette under water
+    float fx = cx + sz * 0.16f + static_cast<float>(std::sin(timeSec * 1.6)) * 3.0f;
+    float fy = waterY + sz * 0.22f;
+    float fa = isPeak ? 0.95f : 0.48f;
+    brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, fa));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(fx, fy), sz * 0.18f, sz * 0.09f), brush);
+    rt->DrawLine(D2D1::Point2F(fx + sz * 0.16f, fy), D2D1::Point2F(fx + sz * 0.28f, fy - sz * 0.09f), brush, 1.8f);
+    rt->DrawLine(D2D1::Point2F(fx + sz * 0.16f, fy), D2D1::Point2F(fx + sz * 0.28f, fy + sz * 0.09f), brush, 1.8f);
+}
+
+void DrawActioSightseeingIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                              float cx, float cy, float sz, bool isDay, D2D1_COLOR_F col, double timeSec) {
+    brush->SetOpacity(1.0f);
+    if (isDay) {
+        // Camera body + lens + flash
+        float cw = sz * 0.68f;
+        float ch = sz * 0.44f;
+        D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(
+            D2D1::RectF(cx - cw * 0.5f, cy - ch * 0.45f, cx + cw * 0.5f, cy + ch * 0.55f), 4.0f, 4.0f);
+        brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.24f));
+        rt->FillRoundedRectangle(rr, brush);
+        brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.92f));
+        rt->DrawRoundedRectangle(rr, brush, 1.6f);
+        rt->FillRectangle(D2D1::RectF(cx - cw * 0.22f, cy - ch * 0.65f, cx + cw * 0.14f, cy - ch * 0.45f), brush);
+        rt->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy + ch * 0.05f), ch * 0.28f, ch * 0.28f), brush, 1.6f);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy + ch * 0.05f), ch * 0.12f, ch * 0.12f), brush);
+    } else {
+        // Telescope + twinkling stars
+        brush->SetColor(D2D1::ColorF(col.r, col.g, col.b, 0.92f));
+        rt->DrawLine(D2D1::Point2F(cx - sz * 0.28f, cy + sz * 0.12f), D2D1::Point2F(cx + sz * 0.24f, cy - sz * 0.22f), brush, 3.5f);
+        rt->DrawLine(D2D1::Point2F(cx - sz * 0.02f, cy - sz * 0.04f), D2D1::Point2F(cx - sz * 0.22f, cy + sz * 0.36f), brush, 1.5f);
+        rt->DrawLine(D2D1::Point2F(cx - sz * 0.02f, cy - sz * 0.04f), D2D1::Point2F(cx + sz * 0.18f, cy + sz * 0.36f), brush, 1.5f);
+        for (int s = 0; s < 4; ++s) {
+            float tw = 0.45f + 0.55f * static_cast<float>(std::sin(timeSec * 3.0 + s * 1.7));
+            float sx = cx - sz * 0.36f + s * sz * 0.25f;
+            float sy = cy - sz * 0.36f + ((s % 2) * sz * 0.12f);
+            brush->SetColor(D2D1::ColorF(0.95f, 0.98f, 1.0f, tw));
+            rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(sx, sy), 1.8f, 1.8f), brush);
+        }
+    }
+}
+
+// Procedural character "doll" dressed according to feels-like temp, precip, wind, UV, and AQI
+void DrawActioClothingDoll(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                           const ForecastSnapshot& snap, D2D1_RECT_F box) {
+    float cx = (box.left + box.right) * 0.5f;
+    float h = box.bottom - box.top;
+    if (h < 40.0f) return;
+
+    double feels = (snap.valid && snap.mFeelsLike.available) ? snap.apparentTempC : (snap.valid ? snap.tempC : 18.0);
+    bool wet = snap.valid && (snap.precipMm > 0.3 || snap.precipKind != PrecipKind::None);
+    bool sunny = snap.valid && snap.isDay && snap.uvIndex >= 3.5;
+    bool windy = snap.valid && std::max(snap.windSpeedKmh, snap.windGustsKmh) >= 28.0;
+    bool badAir = snap.valid && snap.aqiValue >= 100.0;
+
+    float headR = h * 0.11f;
+    float headCy = box.top + h * 0.24f;
+    float torsoTop = headCy + headR + 2.0f;
+    float torsoH = h * 0.27f;
+    float torsoW = headR * 2.2f;
+    float legTop = torsoTop + torsoH;
+    float legH = h * 0.26f;
+
+    brush->SetOpacity(1.0f);
+
+    // Umbrella over head when wet
+    if (wet) {
+        float umbY = headCy - headR * 1.35f;
+        float umbR = headR * 2.3f;
+        DrawArcSegment(rt, brush, cx, umbY + umbR * 0.55f, umbR, 200.0f, 340.0f, 3.2f, D2D1::ColorF(0.35f, 0.75f, 1.0f, 0.95f));
+        brush->SetColor(D2D1::ColorF(0.85f, 0.90f, 0.98f, 0.85f));
+        rt->DrawLine(D2D1::Point2F(cx + torsoW * 0.72f, umbY + umbR * 0.15f),
+                     D2D1::Point2F(cx + torsoW * 0.72f, torsoTop + torsoH * 0.55f), brush, 1.6f);
+    }
+
+    // Head
+    brush->SetColor(D2D1::ColorF(0.95f, 0.84f, 0.74f, 0.92f));
+    rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, headCy), headR, headR), brush);
+
+    // Hat / Cap
+    if (feels <= 4.0) {
+        // Beanie + pom-pom
+        brush->SetColor(D2D1::ColorF(0.88f, 0.36f, 0.42f, 0.95f));
+        rt->FillRoundedRectangle(D2D1::RoundedRect(
+            D2D1::RectF(cx - headR * 1.05f, headCy - headR * 1.25f, cx + headR * 1.05f, headCy - headR * 0.30f), 4.0f, 4.0f), brush);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, headCy - headR * 1.38f), headR * 0.26f, headR * 0.26f), brush);
+    } else if (sunny && feels >= 16.0) {
+        // Cap with visor
+        brush->SetColor(D2D1::ColorF(0.32f, 0.72f, 0.98f, 0.95f));
+        rt->FillRoundedRectangle(D2D1::RoundedRect(
+            D2D1::RectF(cx - headR * 1.0f, headCy - headR * 1.15f, cx + headR * 1.0f, headCy - headR * 0.40f), 3.0f, 3.0f), brush);
+        rt->DrawLine(D2D1::Point2F(cx - headR * 0.2f, headCy - headR * 0.42f),
+                     D2D1::Point2F(cx + headR * 1.45f, headCy - headR * 0.42f), brush, 2.2f);
+    }
+
+    // Sunglasses
+    if (sunny) {
+        brush->SetColor(D2D1::ColorF(0.08f, 0.10f, 0.16f, 0.95f));
+        rt->FillRectangle(D2D1::RectF(cx - headR * 0.65f, headCy - headR * 0.18f, cx - headR * 0.08f, headCy + headR * 0.16f), brush);
+        rt->FillRectangle(D2D1::RectF(cx + headR * 0.08f, headCy - headR * 0.18f, cx + headR * 0.65f, headCy + headR * 0.16f), brush);
+    }
+
+    // Face mask if AQI >= 100
+    if (badAir) {
+        brush->SetColor(D2D1::ColorF(0.88f, 0.95f, 1.0f, 0.95f));
+        rt->FillRoundedRectangle(D2D1::RoundedRect(
+            D2D1::RectF(cx - headR * 0.58f, headCy + headR * 0.15f, cx + headR * 0.58f, headCy + headR * 0.78f), 2.0f, 2.0f), brush);
+    }
+
+    // Torso outfit color & thickness
+    D2D1_COLOR_F topCol = (feels >= 25.0) ? D2D1::ColorF(0.98f, 0.66f, 0.26f, 0.92f)
+                        : ((feels >= 18.0) ? D2D1::ColorF(0.28f, 0.82f, 0.54f, 0.92f)
+                        : ((feels >= 11.0) ? D2D1::ColorF(0.36f, 0.72f, 0.98f, 0.92f)
+                        : ((feels >= 3.0)  ? D2D1::ColorF(0.32f, 0.54f, 0.88f, 0.95f)
+                                           : D2D1::ColorF(0.56f, 0.44f, 0.88f, 0.96f))));
+    float coatExtraW = (feels <= 10.0 || windy) ? (headR * 0.35f) : 0.0f;
+    D2D1_ROUNDED_RECT torsoRr = D2D1::RoundedRect(
+        D2D1::RectF(cx - torsoW * 0.5f - coatExtraW, torsoTop, cx + torsoW * 0.5f + coatExtraW, torsoTop + torsoH), 5.0f, 5.0f);
+    brush->SetColor(topCol);
+    rt->FillRoundedRectangle(torsoRr, brush);
+
+    // Arms (short sleeves vs long sleeves)
+    float sleeveLen = (feels >= 24.0) ? (torsoH * 0.45f) : (torsoH * 0.92f);
+    rt->DrawLine(D2D1::Point2F(cx - torsoW * 0.52f - coatExtraW, torsoTop + 4.0f),
+                 D2D1::Point2F(cx - torsoW * 0.76f - coatExtraW, torsoTop + sleeveLen), brush, 3.6f);
+    rt->DrawLine(D2D1::Point2F(cx + torsoW * 0.52f + coatExtraW, torsoTop + 4.0f),
+                 D2D1::Point2F(cx + torsoW * 0.76f + coatExtraW, torsoTop + sleeveLen), brush, 3.6f);
+
+    // Scarf when cold
+    if (feels <= 4.0) {
+        brush->SetColor(D2D1::ColorF(0.95f, 0.42f, 0.36f, 0.95f));
+        rt->FillRoundedRectangle(D2D1::RoundedRect(
+            D2D1::RectF(cx - torsoW * 0.42f, torsoTop - 2.0f, cx + torsoW * 0.42f, torsoTop + 6.0f), 2.0f, 2.0f), brush);
+    }
+
+    // Legs (shorts vs pants)
+    float legW = torsoW * 0.34f;
+    float pantsLen = (feels >= 24.0) ? (legH * 0.48f) : legH;
+    brush->SetColor(D2D1::ColorF(0.24f, 0.32f, 0.48f, 0.95f));
+    rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - torsoW * 0.42f, legTop, cx - torsoW * 0.42f + legW, legTop + pantsLen), 2.0f, 2.0f), brush);
+    rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx + torsoW * 0.42f - legW, legTop, cx + torsoW * 0.42f, legTop + pantsLen), 2.0f, 2.0f), brush);
+
+    if (feels >= 24.0) {
+        brush->SetColor(D2D1::ColorF(0.95f, 0.84f, 0.74f, 0.88f));
+        rt->FillRectangle(D2D1::RectF(cx - torsoW * 0.38f, legTop + pantsLen, cx - torsoW * 0.38f + legW * 0.75f, legTop + legH), brush);
+        rt->FillRectangle(D2D1::RectF(cx + torsoW * 0.38f - legW * 0.75f, legTop + pantsLen, cx + torsoW * 0.38f, legTop + legH), brush);
+    }
+
+    // Footwear (rubber boots / winter boots / sneakers)
+    D2D1_COLOR_F shoeCol = wet ? D2D1::ColorF(0.98f, 0.82f, 0.20f, 0.96f)
+                               : ((feels <= 0.0) ? D2D1::ColorF(0.55f, 0.36f, 0.24f, 0.96f)
+                                                 : D2D1::ColorF(0.92f, 0.94f, 0.98f, 0.95f));
+    float bootH = (wet || feels <= 0.0) ? 7.5f : 4.5f;
+    brush->SetColor(shoeCol);
+    rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - torsoW * 0.46f, legTop + legH - bootH, cx - torsoW * 0.04f, legTop + legH + 2.0f), 2.0f, 2.0f), brush);
+    rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx + torsoW * 0.04f, legTop + legH - bootH, cx + torsoW * 0.46f, legTop + legH + 2.0f), 2.0f, 2.0f), brush);
+}
+
 void DrawMiniMonitorPreview(CachedSurface& surf, const Settings& cfg, const GeneralEffectsState& fx,
                             float cloudPct01, double moonPhase01, bool sunOn, bool moonOn,
-                            D2D1_RECT_F box, double timeSec) {
+                            float windCloudVx, D2D1_RECT_F box, double timeSec) {
     ID2D1DCRenderTarget* rt = surf.rt;
     ID2D1SolidColorBrush* brush = surf.sharedBrush;
     float w = box.right - box.left;
@@ -6721,8 +8062,11 @@ void DrawMiniMonitorPreview(CachedSurface& surf, const Settings& cfg, const Gene
         float ry = 12.0f + cloudPct01 * 7.0f;
         float spanW = w + rx * 2.4f;
         float fadeDist = std::max(36.0f, rx * 1.4f);
+        float previewDrift = (std::abs(windCloudVx) > 1.5f)
+            ? std::clamp(windCloudVx * 0.25f, -35.0f, 35.0f)
+            : 8.0f;
         for (int i = 0; i < puffs; ++i) {
-            float rawOff = std::fmod(i * (spanW / static_cast<float>(puffs)) + static_cast<float>(timeSec) * 14.0f, spanW);
+            float rawOff = std::fmod(i * (spanW / static_cast<float>(puffs)) + static_cast<float>(timeSec) * previewDrift, spanW);
             if (rawOff < 0.0f) rawOff += spanW;
             float cx = box.left - rx * 1.2f + rawOff;
             float cy = box.top + 18.0f + (i % 3) * 12.0f;
@@ -6730,27 +8074,27 @@ void DrawMiniMonitorPreview(CachedSurface& surf, const Settings& cfg, const Gene
             float t = std::clamp(edgeDist / fadeDist, 0.0f, 1.0f);
             float edgeFade = t * t * (3.0f - 2.0f * t);
             if (edgeFade <= 0.01f) continue;
-            DrawProceduralCloudCluster(rt, brush, cTier, cfg.colorClouds, cx, cy, rx, ry, 0.52f * edgeFade, i + 3, timeSec);
+            DrawProceduralCloudCluster(surf, cTier, cfg.colorClouds, cx, cy, rx, ry, 0.52f * edgeFade, i + 3, timeSec);
         }
     }
     if (fx.aurora) {
         brush->SetColor(D2D1::ColorF(cfg.colorAurora.r, cfg.colorAurora.g, cfg.colorAurora.b, 0.32f));
         rt->FillRectangle(D2D1::RectF(box.left, box.top + 4.0f, box.right, box.top + h * 0.34f), brush);
     }
-    if (fx.fog || fx.smog || fx.dust) {
-        D2D1_COLOR_F haze = fx.fog ? cfg.colorFog : (fx.smog ? cfg.colorSmog : cfg.colorDust);
+    if (fx.anyFog() || fx.smog || fx.dust) {
+        D2D1_COLOR_F haze = fx.anyFog() ? cfg.colorFog : (fx.smog ? cfg.colorSmog : cfg.colorDust);
         brush->SetColor(D2D1::ColorF(haze.r, haze.g, haze.b, 0.25f));
         rt->FillRectangle(D2D1::RectF(box.left, box.bottom - h * 0.22f, box.right, box.bottom), brush);
     }
-    if (!g_falling.empty() && g_canvasWidth > 0 && g_canvasHeight > 0) {
+    if (!g_previewFalling.empty()) {
         QualityTier pTier = ResolveCategoryTier(cfg, cfg.perfPrecip);
-        size_t step = std::max<size_t>(1, g_falling.size() / 55);
-        for (size_t i = 0; i < g_falling.size(); i += step) {
-            FallingItem mp = g_falling[i];
-            mp.x = box.left + (mp.x / static_cast<float>(g_canvasWidth)) * w;
-            mp.y = box.top + (mp.y / static_cast<float>(g_canvasHeight)) * h;
-            mp.size *= 0.62f;
-            DrawItemShape(surf, cfg, pTier, mp, box.bottom - 2.0f);
+        for (const auto& pp : g_previewFalling) {
+            FallingItem mp = pp;
+            mp.x = box.left + pp.x * w;
+            mp.y = box.top + pp.y * h;
+            mp.vx = pp.vx * w;
+            mp.vy = pp.vy * h;
+            DrawItemShape(surf, cfg, pTier, mp, box.bottom - 1.0f);
         }
     }
     rt->PopAxisAlignedClip();
@@ -6766,39 +8110,21 @@ void DrawUniformMetricIcon(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
         float cl01 = std::clamp(static_cast<float>(metricVal / 100.0), 0.15f, 1.0f);
         D2D1_COLOR_F col = cfg.hasCustomCloudsColor ? cfg.colorClouds : D2D1::ColorF(0.86f, 0.92f, 1.0f, 0.92f);
         col.a = std::clamp(0.45f + cl01 * 0.50f, 0.45f, 0.96f);
+        float swayA = static_cast<float>(std::sin(timeSec * 1.9)) * r * 0.16f;
+        float swayB = static_cast<float>(std::cos(timeSec * 1.5)) * r * 0.14f;
         brush->SetColor(col);
-        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - r * 0.35f, cy + r * 0.14f), r * 0.55f, r * 0.40f), brush);
-        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + r * 0.35f, cy + r * 0.14f), r * 0.50f, r * 0.38f), brush);
-        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy - r * 0.16f), r * 0.62f, r * 0.48f), brush);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - r * 0.35f + swayA, cy + r * 0.14f), r * 0.55f, r * 0.40f), brush);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + r * 0.35f - swayA, cy + r * 0.14f), r * 0.50f, r * 0.38f), brush);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + swayB * 0.5f, cy - r * 0.16f), r * 0.62f, r * 0.48f), brush);
         return;
     }
-    if (iconKind == 1) {
-        DrawMiniUvSunIcon(rt, brush, cx, cy, r, metricVal, timeSec);
-        return;
-    }
-    if (iconKind == 2) {
-        float fill01 = std::clamp(static_cast<float>(metricVal / 10.0), 0.0f, 1.0f);
-        DrawFillingRainDropIcon(rt, brush, cx, cy - r, r * 2.0f, fill01, cfg.colorRain, timeSec);
-        return;
-    }
-    if (iconKind == 3) {
-        DrawHumidityCircularGauge(rt, brush, cx, cy, r * 0.85f, metricVal, timeSec);
-        return;
-    }
-    if (iconKind == 4) {
-        DrawFogIndicatorIcon(rt, brush, cx - r, cy - r * 0.7f, r * 2.0f, r * 1.4f, metricVal > 0.5, timeSec);
-        return;
-    }
-    if (iconKind == 5) {
-        DrawDewThermometerIcon(rt, brush, cx, cy - r, r * 2.0f, metricVal);
-        return;
-    }
-    if (iconKind == 6) {
-        DrawSolarFlarePulseIcon(rt, brush, cx, cy, r, metricVal, timeSec);
-        return;
-    }
-    DrawPollenSwarmCluster(rt, brush, cfg.colorPollen,
-                           D2D1::RectF(cx - r, cy - r, cx + r, cy + r), metricVal, timeSec);
+    if (iconKind == 1) { DrawMiniUvSunIcon(rt, brush, cx, cy, r, metricVal, timeSec); return; }
+    if (iconKind == 2) { DrawFillingRainDropIcon(rt, brush, cx, cy - r, r * 2.0f, std::clamp(static_cast<float>(metricVal / 10.0), 0.0f, 1.0f), cfg.colorRain, timeSec); return; }
+    if (iconKind == 3) { DrawHumidityCircularGauge(rt, brush, cx, cy, r * 0.85f, metricVal, timeSec); return; }
+    if (iconKind == 4) { DrawFogIndicatorIcon(rt, brush, cx - r, cy - r * 0.7f, r * 2.0f, r * 1.4f, metricVal > 0.5, timeSec); return; }
+    if (iconKind == 5) { DrawDewThermometerIcon(rt, brush, cx, cy - r, r * 2.0f, metricVal, timeSec); return; }
+    if (iconKind == 6) { DrawSolarFlarePulseIcon(rt, brush, cx, cy, r, metricVal, timeSec); return; }
+    DrawPollenSwarmCluster(rt, brush, cfg.colorPollen, D2D1::RectF(cx - r, cy - r, cx + r, cy + r), metricVal, timeSec);
 }
 
 void DrawFourRowMetricColumn(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
@@ -6887,7 +8213,9 @@ struct SeriesSlotItem {
     double windSpeedKmh = 0.0;
     double windDirDeg = 0.0;
     double pressureHpa = 1013.25;
+    bool pressureIsEst = false;
     double aqiValue = 25.0;
+    bool aqiIsEst = false;
     int weatherCode = 0;
     bool isCurrent = false;
 };
@@ -6915,137 +8243,183 @@ void DrawUnifiedWeatherWindChart(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* 
                   D2D1::RectF(box.left + 10.0f, box.top + 6.0f, box.right - 10.0f, box.top + 6.0f + lineH),
                   brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 
-    if (slots.empty()) return;
+    float legendH = std::max(16.0f, lineH * 0.92f);
+    float legendTop = box.bottom - legendH - 4.0f;
 
-    bool showArrows = (totalPages > 1);
-    float arrowColW = showArrows ? (44.0f * g_primaryDpiScale) : 8.0f;
-    float contentL = box.left + arrowColW;
-    float contentR = box.right - arrowColW;
-
-    float labelBandH = std::max(24.0f, lineH * 1.25f);
-    float iconZoneH = std::max(26.0f, lineH * 1.35f);
-    float subRowH = std::max(14.5f, lineH * 0.88f);
-    float footerRowsH = subRowH * 4.0f + labelBandH + 6.0f;
-    float chartTop = box.top + lineH + 12.0f;
-    float chartBot = box.bottom - iconZoneH - footerRowsH;
-    float chartH = std::max(54.0f, chartBot - chartTop);
-
-    if (showArrows) {
-        float arrowTop = box.top + lineH + 10.0f;
-        float arrowBot = box.bottom - 8.0f;
-        if (pageIdx > 0) {
-            D2D1_RECT_F prevR = D2D1::RectF(box.left + 3.0f, arrowTop, contentL - 3.0f, arrowBot);
-            brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
-            rt->FillRoundedRectangle(D2D1::RoundedRect(prevR, 6.0f, 6.0f), brush);
-            brush->SetColor(cfg.colorHudText);
-            rt->DrawTextW(L"<", 1, g_hudMediumFormat, prevR, brush);
-            outCtrls.push_back(InteractiveControl{prevR, prevActionId, L"<", D2D1::ColorF(0, 0, 0, 0), L""});
-        }
-        if (pageIdx + 1 < totalPages) {
-            D2D1_RECT_F nextR = D2D1::RectF(contentR + 3.0f, arrowTop, box.right - 3.0f, arrowBot);
-            brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
-            rt->FillRoundedRectangle(D2D1::RoundedRect(nextR, 6.0f, 6.0f), brush);
-            brush->SetColor(cfg.colorHudText);
-            rt->DrawTextW(L">", 1, g_hudMediumFormat, nextR, brush);
-            outCtrls.push_back(InteractiveControl{nextR, nextActionId, L">", D2D1::ColorF(0, 0, 0, 0), L""});
-        }
-    }
-
-    int count = static_cast<int>(slots.size());
-    float colW = (contentR - contentL) / static_cast<float>(count);
-
-    double gMin = slots[0].tempMinC, gMax = slots[0].tempMaxC, maxPrecip = 0.2;
-    for (const auto& s : slots) {
-        gMin = std::min(gMin, s.tempMinC);
-        gMax = std::max(gMax, s.tempMaxC);
-        maxPrecip = std::max(maxPrecip, s.precipMm);
-    }
-    if (std::abs(gMax - gMin) < 1.5) { gMin -= 1.0; gMax += 1.0; }
-
-    for (int i = 0; i < count; ++i) {
-        const auto& s = slots[i];
-        float x0 = contentL + i * colW;
-        float x1 = x0 + colW;
-        float cx = (x0 + x1) * 0.5f;
-
-        if (s.isCurrent) {
-            brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.08f));
-            rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(x0 + 2.0f, chartTop - 2.0f, x1 - 2.0f, box.bottom - 4.0f), 6.0f, 6.0f), brush);
-        }
-
-        float pFill = (s.precipMm > 0.01) ? std::clamp(static_cast<float>(s.precipMm / maxPrecip), 0.12f, 0.85f) : 0.0f;
-        if (pFill > 0.0f) {
-            DrawAnimatedWaveColumn(rt, brush, D2D1::RectF(x0 + 4.0f, chartTop, x1 - 4.0f, chartBot), pFill, cfg.colorRain, timeSec, i);
-        }
-
-        double tLoNorm = std::clamp((s.tempMinC - gMin) / (gMax - gMin), 0.0, 1.0);
-        double tHiNorm = std::clamp((s.tempMaxC - gMin) / (gMax - gMin), 0.0, 1.0);
-        float yHi = chartBot - static_cast<float>(tHiNorm) * (chartH - lineH * 1.9f) - lineH * 0.95f;
-        float yLo = chartBot - static_cast<float>(tLoNorm) * (chartH - lineH * 1.9f) - lineH * 0.95f;
-        if (std::abs(yLo - yHi) < 6.0f) yLo = yHi + 7.0f;
-
-        float tBarW = std::clamp(colW * 0.14f, 4.0f, 7.5f);
-        brush->SetColor(D2D1::ColorF(1.0f, 0.80f, 0.34f, 0.95f));
-        rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - tBarW * 0.5f, yHi, cx + tBarW * 0.5f, yLo), tBarW * 0.5f, tBarW * 0.5f), brush);
-
-        std::wstring hiStr = FormatTempValue(s.tempMaxC, cfg.tempUnit, true);
-        std::wstring loStr = FormatTempValue(s.tempMinC, cfg.tempUnit, true);
-        brush->SetColor(cfg.colorHudText);
-        rt->DrawTextW(hiStr.c_str(), static_cast<UINT32>(hiStr.size()), g_hudPillFormat,
-                      D2D1::RectF(x0, yHi - lineH * 0.90f, x1, yHi), brush);
-        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.80f));
-        rt->DrawTextW(loStr.c_str(), static_cast<UINT32>(loStr.size()), g_hudPillFormat,
-                      D2D1::RectF(x0, yLo + 1.0f, x1, yLo + lineH * 0.90f), brush);
-
-        D2D1_RECT_F lblPill = D2D1::RectF(x0 + 2.0f, chartBot + 2.0f, x1 - 2.0f, chartBot + labelBandH);
-        brush->SetColor(s.isCurrent
-            ? D2D1::ColorF(0.32f, 0.72f, 1.0f, 0.28f)
-            : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
-        rt->FillRoundedRectangle(D2D1::RoundedRect(lblPill, 5.0f, 5.0f), brush);
-        brush->SetColor(cfg.colorHudText);
-        g_hudTitleFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-        rt->DrawTextW(s.label.c_str(), static_cast<UINT32>(s.label.size()), g_hudTitleFormat,
-                      D2D1::RectF(lblPill.left + 2.0f, lblPill.top + 1.0f, lblPill.right - 2.0f, lblPill.bottom),
+    if (slots.empty()) {
+        const wchar_t* emptyMsg = L"No forecast series yet – set coords and click SYNC";
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.65f));
+        g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        rt->DrawTextW(emptyMsg, static_cast<UINT32>(wcslen(emptyMsg)), g_hudBodyFormat,
+                      D2D1::RectF(box.left + 14.0f, (box.top + legendTop) * 0.5f - lineH, box.right - 14.0f, (box.top + legendTop) * 0.5f + lineH),
                       brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
-        g_hudTitleFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+        g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+    } else {
+        bool showArrows = (totalPages > 1);
+        float arrowColW = showArrows ? (44.0f * g_primaryDpiScale) : 8.0f;
+        float contentL = box.left + arrowColW;
+        float contentR = box.right - arrowColW;
 
-        float iconY = chartBot + labelBandH + 2.0f;
-        DrawLargePrecipTypeIcon(rt, brush, cfg, s.weatherCode, cx, iconY + iconZoneH * 0.50f, lineH * 1.40f);
+        float labelBandH = std::max(24.0f, lineH * 1.25f);
+        float iconZoneH = std::max(26.0f, lineH * 1.35f);
+        float subRowH = std::max(14.5f, lineH * 0.86f);
+        float footerRowsH = subRowH * 4.0f + labelBandH + 6.0f;
+        float chartTop = box.top + lineH + 12.0f;
+        float chartBot = legendTop - iconZoneH - footerRowsH;
+        float chartH = std::max(50.0f, chartBot - chartTop);
 
-        float rowY = iconY + iconZoneH + 2.0f;
+        if (showArrows) {
+            float arrowTop = box.top + lineH + 10.0f;
+            float arrowBot = legendTop - 4.0f;
+            if (pageIdx > 0) {
+                D2D1_RECT_F prevR = D2D1::RectF(box.left + 3.0f, arrowTop, contentL - 3.0f, arrowBot);
+                brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
+                rt->FillRoundedRectangle(D2D1::RoundedRect(prevR, 6.0f, 6.0f), brush);
+                brush->SetColor(cfg.colorHudText);
+                rt->DrawTextW(L"<", 1, g_hudMediumFormat, prevR, brush);
+                outCtrls.push_back(InteractiveControl{prevR, prevActionId, L"<", D2D1::ColorF(0, 0, 0, 0), L""});
+            }
+            if (pageIdx + 1 < totalPages) {
+                D2D1_RECT_F nextR = D2D1::RectF(contentR + 3.0f, arrowTop, box.right - 3.0f, arrowBot);
+                brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
+                rt->FillRoundedRectangle(D2D1::RoundedRect(nextR, 6.0f, 6.0f), brush);
+                brush->SetColor(cfg.colorHudText);
+                rt->DrawTextW(L">", 1, g_hudMediumFormat, nextR, brush);
+                outCtrls.push_back(InteractiveControl{nextR, nextActionId, L">", D2D1::ColorF(0, 0, 0, 0), L""});
+            }
+        }
 
-        DrawSmallDirectionArrow(rt, brush, cx - 14.0f, rowY + subRowH * 0.5f, 9.0f, s.windDirDeg, D2D1::ColorF(0.48f, 0.82f, 1.0f, 0.95f));
-        std::wstring dirStr = WindDegToCompass16(s.windDirDeg);
-        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.92f));
-        rt->DrawTextW(dirStr.c_str(), static_cast<UINT32>(dirStr.size()), g_hudPillFormat,
-                      D2D1::RectF(cx - 6.0f, rowY, x1, rowY + subRowH), brush);
-        rowY += subRowH;
+        int count = static_cast<int>(slots.size());
+        float colW = (contentR - contentL) / static_cast<float>(count);
 
-        std::wstring spdMain, spdSub;
-        FormatWindSplit(s.windSpeedKmh, cfg.windUnit, spdMain, spdSub);
-        std::wstring spdStr = spdMain + L" " + spdSub;
-        brush->SetColor(D2D1::ColorF(0.55f, 0.84f, 1.0f, 0.92f));
-        rt->DrawTextW(spdStr.c_str(), static_cast<UINT32>(spdStr.size()), g_hudPillFormat,
-                      D2D1::RectF(x0, rowY, x1, rowY + subRowH), brush);
-        rowY += subRowH;
+        double gMin = slots[0].tempMinC, gMax = slots[0].tempMaxC, maxPrecip = 0.2;
+        for (const auto& s : slots) {
+            gMin = std::min(gMin, s.tempMinC);
+            gMax = std::max(gMax, s.tempMaxC);
+            maxPrecip = std::max(maxPrecip, s.precipMm);
+        }
+        if (std::abs(gMax - gMin) < 1.5) { gMin -= 1.0; gMax += 1.0; }
 
-        std::wstring pStr = FormatPressureCompact(s.pressureHpa, cfg.pressureUnit);
-        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.78f));
-        rt->DrawTextW(pStr.c_str(), static_cast<UINT32>(pStr.size()), g_hudPillFormat,
-                      D2D1::RectF(x0, rowY, x1, rowY + subRowH), brush);
-        rowY += subRowH;
+        for (int i = 0; i < count; ++i) {
+            const auto& s = slots[i];
+            float x0 = contentL + i * colW;
+            float x1 = x0 + colW;
+            float cx = (x0 + x1) * 0.5f;
 
-        D2D1_COLOR_F aqiCol = (s.aqiValue <= 50.0)
-            ? D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.95f)
-            : ((s.aqiValue <= 100.0) ? D2D1::ColorF(0.95f, 0.82f, 0.24f, 0.95f) : D2D1::ColorF(0.92f, 0.34f, 0.34f, 0.95f));
-        brush->SetColor(aqiCol);
-        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - 14.0f, rowY + subRowH * 0.5f), 3.0f, 3.0f), brush);
-        wchar_t aBuf[16] = {};
-        swprintf_s(aBuf, L"%.0f", s.aqiValue);
-        brush->SetColor(cfg.colorHudText);
-        rt->DrawTextW(aBuf, static_cast<UINT32>(wcslen(aBuf)), g_hudPillFormat,
-                      D2D1::RectF(cx - 8.0f, rowY, x1, rowY + subRowH), brush);
+            if (s.isCurrent) {
+                brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.08f));
+                rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(x0 + 2.0f, chartTop - 2.0f, x1 - 2.0f, legendTop - 3.0f), 6.0f, 6.0f), brush);
+            }
+
+            float pFill = (s.precipMm > 0.01) ? std::clamp(static_cast<float>(s.precipMm / maxPrecip), 0.12f, 0.85f) : 0.0f;
+            if (pFill > 0.0f) {
+                DrawAnimatedWaveColumn(rt, brush, D2D1::RectF(x0 + 4.0f, chartTop, x1 - 4.0f, chartBot), pFill, cfg.colorRain, timeSec, i);
+            }
+
+            double tLoNorm = std::clamp((s.tempMinC - gMin) / (gMax - gMin), 0.0, 1.0);
+            double tHiNorm = std::clamp((s.tempMaxC - gMin) / (gMax - gMin), 0.0, 1.0);
+            float yHi = chartBot - static_cast<float>(tHiNorm) * (chartH - lineH * 1.9f) - lineH * 0.95f;
+            float yLo = chartBot - static_cast<float>(tLoNorm) * (chartH - lineH * 1.9f) - lineH * 0.95f;
+            if (std::abs(yLo - yHi) < 6.0f) yLo = yHi + 7.0f;
+
+            float tBarW = std::clamp(colW * 0.14f, 4.0f, 7.5f);
+            brush->SetColor(D2D1::ColorF(1.0f, 0.80f, 0.34f, 0.95f));
+            rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(cx - tBarW * 0.5f, yHi, cx + tBarW * 0.5f, yLo), tBarW * 0.5f, tBarW * 0.5f), brush);
+
+            std::wstring hiStr = FormatTempValue(s.tempMaxC, cfg.tempUnit, true);
+            std::wstring loStr = FormatTempValue(s.tempMinC, cfg.tempUnit, true);
+            brush->SetColor(cfg.colorHudText);
+            rt->DrawTextW(hiStr.c_str(), static_cast<UINT32>(hiStr.size()), g_hudPillFormat,
+                          D2D1::RectF(x0, yHi - lineH * 0.90f, x1, yHi), brush);
+            if (std::abs(s.tempMaxC - s.tempMinC) > 0.1) {
+                brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.80f));
+                rt->DrawTextW(loStr.c_str(), static_cast<UINT32>(loStr.size()), g_hudPillFormat,
+                              D2D1::RectF(x0, yLo + 1.0f, x1, yLo + lineH * 0.90f), brush);
+            }
+
+            D2D1_RECT_F lblPill = D2D1::RectF(x0 + 2.0f, chartBot + 2.0f, x1 - 2.0f, chartBot + labelBandH);
+            brush->SetColor(s.isCurrent
+                ? D2D1::ColorF(0.32f, 0.72f, 1.0f, 0.28f)
+                : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
+            rt->FillRoundedRectangle(D2D1::RoundedRect(lblPill, 5.0f, 5.0f), brush);
+            brush->SetColor(cfg.colorHudText);
+            g_hudTitleFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+            rt->DrawTextW(s.label.c_str(), static_cast<UINT32>(s.label.size()), g_hudTitleFormat,
+                          D2D1::RectF(lblPill.left + 2.0f, lblPill.top + 1.0f, lblPill.right - 2.0f, lblPill.bottom),
+                          brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+            g_hudTitleFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
+            float iconY = chartBot + labelBandH + 2.0f;
+            DrawLargePrecipTypeIcon(rt, brush, cfg, s.weatherCode, cx, iconY + iconZoneH * 0.50f, lineH * 1.40f);
+
+            float rowY = iconY + iconZoneH + 2.0f;
+
+            DrawSmallDirectionArrow(rt, brush, cx - 14.0f, rowY + subRowH * 0.5f, 9.0f, s.windDirDeg, D2D1::ColorF(0.48f, 0.82f, 1.0f, 0.95f));
+            std::wstring dirStr = WindDegToCompass16(s.windDirDeg);
+            brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.92f));
+            rt->DrawTextW(dirStr.c_str(), static_cast<UINT32>(dirStr.size()), g_hudPillFormat,
+                          D2D1::RectF(cx - 6.0f, rowY, x1, rowY + subRowH), brush);
+            rowY += subRowH;
+
+            std::wstring spdMain, spdSub;
+            FormatWindSplit(s.windSpeedKmh, cfg.windUnit, spdMain, spdSub);
+            std::wstring spdStr = spdMain + L" " + spdSub;
+            brush->SetColor(D2D1::ColorF(0.55f, 0.84f, 1.0f, 0.92f));
+            rt->DrawTextW(spdStr.c_str(), static_cast<UINT32>(spdStr.size()), g_hudPillFormat,
+                          D2D1::RectF(x0, rowY, x1, rowY + subRowH), brush);
+            rowY += subRowH;
+
+            std::wstring pStr = (s.pressureIsEst && !cfg.useAlgorithmicEstimates)
+                ? L"--"
+                : ((s.pressureIsEst ? L"~" : L"") + FormatPressureCompact(s.pressureHpa, cfg.pressureUnit));
+            brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.78f));
+            rt->DrawTextW(pStr.c_str(), static_cast<UINT32>(pStr.size()), g_hudPillFormat,
+                          D2D1::RectF(x0, rowY, x1, rowY + subRowH), brush);
+            rowY += subRowH;
+
+            if (s.aqiIsEst && !cfg.useAlgorithmicEstimates) {
+                brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.55f));
+                rt->DrawTextW(L"--", 2, g_hudPillFormat, D2D1::RectF(x0, rowY, x1, rowY + subRowH), brush);
+            } else {
+                D2D1_COLOR_F aqiCol = (s.aqiValue <= 50.0)
+                    ? D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.95f)
+                    : ((s.aqiValue <= 100.0) ? D2D1::ColorF(0.95f, 0.82f, 0.24f, 0.95f) : D2D1::ColorF(0.92f, 0.34f, 0.34f, 0.95f));
+                brush->SetColor(aqiCol);
+                rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - 14.0f, rowY + subRowH * 0.5f), 3.0f, 3.0f), brush);
+                wchar_t aBuf[16] = {};
+                swprintf_s(aBuf, s.aqiIsEst ? L"~%.0f" : L"%.0f", s.aqiValue);
+                brush->SetColor(cfg.colorHudText);
+                rt->DrawTextW(aBuf, static_cast<UINT32>(wcslen(aBuf)), g_hudPillFormat,
+                              D2D1::RectF(cx - 8.0f, rowY, x1, rowY + subRowH), brush);
+            }
+        }
     }
+
+    brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.10f));
+    rt->DrawLine(D2D1::Point2F(box.left + 10.0f, legendTop - 1.0f), D2D1::Point2F(box.right - 10.0f, legendTop - 1.0f), brush, 1.0f);
+
+    struct ChartLeg { D2D1_COLOR_F col; const wchar_t* lbl; };
+    ChartLeg cLegs[5] = {
+        {D2D1::ColorF(1.0f, 0.80f, 0.34f, 0.95f), L"Temp"},
+        {D2D1::ColorF(cfg.colorRain.r, cfg.colorRain.g, cfg.colorRain.b, 0.85f), L"Precip"},
+        {D2D1::ColorF(0.55f, 0.84f, 1.0f, 0.95f), L"Wind"},
+        {D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.72f), L"Press"},
+        {D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.95f), L"AQI"}
+    };
+    float legW = (box.right - box.left - 20.0f) / 5.0f;
+    float legCy = legendTop + legendH * 0.5f;
+    float dotR = 3.0f * g_primaryDpiScale;
+    g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+    for (int i = 0; i < 5; ++i) {
+        float lx = box.left + 14.0f + i * legW;
+        brush->SetColor(cLegs[i].col);
+        rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(lx + dotR, legCy), dotR, dotR), brush);
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.76f));
+        rt->DrawTextW(cLegs[i].lbl, static_cast<UINT32>(wcslen(cLegs[i].lbl)), g_hudPillFormat,
+                      D2D1::RectF(lx + dotR * 2.0f + 4.0f, legendTop, box.left + 10.0f + (i + 1) * legW, legendTop + legendH),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    }
+    g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 }
 
 void DrawAstroRiseSetBar(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
@@ -7063,6 +8437,11 @@ void DrawAstroRiseSetBar(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
     ResolveCelestialWindow(cfg, snap, true, hour, effSr, effSs, dummy);
     ResolveCelestialWindow(cfg, snap, false, hour, effMr, effMs, dummy);
 
+    std::wstring srTxt = snap.hasSunTimes ? FormatHourHhMm(effSr) : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSr)) : L"--:--");
+    std::wstring ssTxt = snap.hasSunTimes ? FormatHourHhMm(effSs) : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSs)) : L"--:--");
+    std::wstring mrTxt = snap.hasMoonTimes ? FormatHourHhMm(effMr) : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effMr)) : L"--:--");
+    std::wstring msTxt = snap.hasMoonTimes ? FormatHourHhMm(effMs) : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effMs)) : L"--:--");
+
     float w = (box.right - box.left) / 4.0f;
     float cy = (box.top + box.bottom) * 0.5f;
 
@@ -7072,10 +8451,10 @@ void DrawAstroRiseSetBar(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
         D2D1_COLOR_F col;
     };
     RiseSetEntry items[4] = {
-        {true,  FormatHourHhMm(effSr), D2D1::ColorF(1.0f, 0.80f, 0.32f, 0.95f)},
-        {false, FormatHourHhMm(effSs), D2D1::ColorF(1.0f, 0.58f, 0.28f, 0.95f)},
-        {true,  FormatHourHhMm(effMr), D2D1::ColorF(0.72f, 0.84f, 1.0f, 0.95f)},
-        {false, FormatHourHhMm(effMs), D2D1::ColorF(0.56f, 0.70f, 0.96f, 0.95f)}
+        {true,  srTxt, D2D1::ColorF(1.0f, 0.80f, 0.32f, 0.95f)},
+        {false, ssTxt, D2D1::ColorF(1.0f, 0.58f, 0.28f, 0.95f)},
+        {true,  mrTxt, D2D1::ColorF(0.72f, 0.84f, 1.0f, 0.95f)},
+        {false, msTxt, D2D1::ColorF(0.56f, 0.70f, 0.96f, 0.95f)}
     };
 
     for (int i = 0; i < 4; ++i) {
@@ -7116,7 +8495,10 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
     else if (mode == DetailWidgetKind::NowAirVis) hdr = L"AIR, VISIBILITY & POLLEN VALUES (click to close)";
     else if (mode == DetailWidgetKind::AstroSun) hdr = L"SOLAR SCHEDULE & VALUES (click to close)";
     else if (mode == DetailWidgetKind::AstroMoon) hdr = L"LUNAR EPHEMERIS & VALUES (click to close)";
-    else if (mode == DetailWidgetKind::AstroUvEmi) hdr = L"UV, EMI & UPCOMING EVENTS (click to close)";
+    else if (mode == DetailWidgetKind::AstroUvEmi) hdr = L"UV, EMI, EVENTS & CONSTELLATIONS (click to close)";
+    else if (mode == DetailWidgetKind::ActioHealth) hdr = L"HEALTH & UTILITY INDICES (click to close)";
+    else if (mode == DetailWidgetKind::ActioOutdoor) hdr = L"SPORT, FISHING & SIGHTSEEING (click to close)";
+    else if (mode == DetailWidgetKind::ActioClothing) hdr = L"CLOTHING & GEAR BREAKDOWN (click to close)";
 
     brush->SetColor(D2D1::ColorF(0.55f, 0.84f, 1.0f, 0.98f));
     rt->DrawTextW(hdr.c_str(), static_cast<UINT32>(hdr.size()), g_hudTitleFormat,
@@ -7155,9 +8537,7 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
         }
     };
 
-    if (mode == DetailWidgetKind::NowHero || mode == DetailWidgetKind::NowWindPrecip ||
-        mode == DetailWidgetKind::NowAirVis || mode == DetailWidgetKind::AstroSun ||
-        mode == DetailWidgetKind::AstroMoon || mode == DetailWidgetKind::AstroUvEmi) {
+    if (mode != DetailWidgetKind::WeatherAll) {
         std::vector<float> fr = {0.42f, 0.34f, 0.24f};
         drawRowCells(fr, {L"Parameter", L"Value", L"Status / Note"}, true, false);
         int idx = 0;
@@ -7183,7 +8563,7 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
         } else if (mode == DetailWidgetKind::NowAirVis) {
             addKv(L"Visibility", snap.mVisibility.available ? FormatVisibilityValue(snap.visibilityM, cfg.visibilityUnit) : L"--", L"Range");
             bool fogHigh = (snap.valid && snap.mTemp.available && snap.mDewPoint.available && (snap.tempC - snap.dewPointC <= 2.0));
-            addKv(L"Fog Risk", fogHigh ? L"High" : ((snap.tempC - snap.dewPointC <= 5.0) ? L"Moderate" : L"Low"), L"T - Dew");
+            addKv(L"Fog Risk", cfg.useAlgorithmicEstimates ? (fogHigh ? L"~High" : ((snap.tempC - snap.dewPointC <= 5.0) ? L"~Moderate" : L"~Low")) : L"--", L"T - Dew");
             addKv(L"Dew Point", snap.mDewPoint.available ? FormatTempValue(snap.dewPointC, cfg.tempUnit, false) : L"--", L"Condensation");
             addKv(L"Pollen Index", snap.mPollen.available ? FormatPollenValue(snap.pollenMaxValue, cfg.pollenUnit) : L"--", L"Max");
             std::wstring aMain, aSub;
@@ -7194,12 +8574,13 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
             bool dummy = false;
             ResolveCelestialWindow(cfg, snap, true, hour, effSr, effSs, dummy);
             double dayLen = effSs - effSr; if (dayLen < 0.0) dayLen += 24.0;
-            addKv(L"Sunrise", FormatHourHhMm(effSr), L"Local");
-            addKv(L"Sunset", FormatHourHhMm(effSs), L"Local");
-            addKv(L"Daylight Duration", FormatDurationHhMm(dayLen), L"Span");
-            addKv(L"Golden Hour AM", FormatHourHhMm(effSr) + L"-" + FormatHourHhMm(effSr + 0.75), L"Morning");
-            addKv(L"Golden Hour PM", FormatHourHhMm(effSs - 0.75) + L"-" + FormatHourHhMm(effSs), L"Evening");
-            addKv(L"Blue Hour AM / PM", FormatHourHhMm(effSr - 0.45) + L" / " + FormatHourHhMm(effSs + 0.45), L"Twilight");
+            std::wstring pfx = snap.hasSunTimes ? L"" : L"~";
+            addKv(L"Sunrise", (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? (pfx + FormatHourHhMm(effSr)) : L"--", L"Local");
+            addKv(L"Sunset", (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? (pfx + FormatHourHhMm(effSs)) : L"--", L"Local");
+            addKv(L"Daylight Duration", (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? (pfx + FormatDurationHhMm(dayLen)) : L"--", L"Span");
+            addKv(L"Golden Hour AM", cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSr) + L"-" + FormatHourHhMm(effSr + 0.75)) : L"--", L"Morning");
+            addKv(L"Golden Hour PM", snap.hasGoldenHour ? snap.goldenHourText : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSs - 0.75) + L"-" + FormatHourHhMm(effSs)) : L"--"), L"Evening");
+            addKv(L"Blue Hour AM / PM", cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSr - 0.45) + L" / " + FormatHourHhMm(effSs + 0.45)) : L"--", L"Twilight");
         } else if (mode == DetailWidgetKind::AstroMoon) {
             double effMr = cfg.customMoonriseHour, effMs = cfg.customMoonsetHour;
             bool dummy = false;
@@ -7208,13 +8589,13 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
             std::wstring nextNew, nextFull;
             ComputeLunarEphemerisDisplay(moonPhase01, hour, effMr, effMs, cfg.latitude, altDeg, azDeg, nextNew, nextFull);
             wchar_t b1[32] = {}, b2[32] = {}, b3[32] = {};
-            swprintf_s(b1, L"%.0f%%", 50.0 * (1.0 - std::cos(moonPhase01 * 2.0 * kPi)));
-            swprintf_s(b2, L"%.0f°", altDeg);
-            swprintf_s(b3, L"%.0f° %s", azDeg, WindDegToCompass16(azDeg));
-            addKv(L"Moon Phase", MoonPhaseToName(moonPhase01), b1);
-            addKv(L"Moonrise / Moonset", FormatHourHhMm(effMr) + L" / " + FormatHourHhMm(effMs), L"Local");
-            addKv(L"Altitude / Azimuth", std::wstring(b2) + L" / " + b3, L"Current");
-            addKv(L"Next New / Full Moon", nextNew + L" / " + nextFull, L"Upcoming");
+            swprintf_s(b1, L"~%.0f%%", 50.0 * (1.0 - std::cos(moonPhase01 * 2.0 * kPi)));
+            swprintf_s(b2, L"~%.0f°", altDeg);
+            swprintf_s(b3, L"~%.0f° %s", azDeg, WindDegToCompass16(azDeg));
+            addKv(L"Moon Phase", cfg.useAlgorithmicEstimates ? MoonPhaseToName(moonPhase01) : L"--", cfg.useAlgorithmicEstimates ? b1 : L"--");
+            addKv(L"Moonrise / Moonset", snap.hasMoonTimes ? (FormatHourHhMm(effMr) + L" / " + FormatHourHhMm(effMs)) : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effMr) + L" / ~" + FormatHourHhMm(effMs)) : L"--"), L"Local");
+            addKv(L"Altitude / Azimuth", cfg.useAlgorithmicEstimates ? (std::wstring(b2) + L" / " + b3) : L"--", L"Algorithm");
+            addKv(L"Next New / Full Moon", cfg.useAlgorithmicEstimates ? (L"~" + nextNew + L" / ~" + nextFull) : L"--", L"Upcoming");
             if (snap.hasNeoData) {
                 wchar_t nb[48] = {};
                 swprintf_s(nb, L"%d objects (%.1f LD)", snap.neoCountToday, snap.neoClosestLd);
@@ -7222,13 +8603,37 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
             }
         } else if (mode == DetailWidgetKind::AstroUvEmi) {
             wchar_t kpBuf[32] = {};
-            swprintf_s(kpBuf, L"Kp %.1f", snap.flareKpEst);
+            swprintf_s(kpBuf, L"~Kp %.1f", snap.flareKpEst);
             addKv(L"UV Index", snap.mUv.available ? FormatUvValue(snap.uvIndex, cfg.uvUnit) : L"--", (snap.uvIndex >= 6.0) ? L"High" : L"Normal");
-            addKv(L"EMI / Geomagnetic", kpBuf, (snap.flareKpEst >= 5.0) ? L"Storm" : L"Quiet");
-            addKv(L"Solar Activity", snap.hasSpaceWeather ? snap.spaceWeatherText : L"Quiet solar", L"NASA DONKI");
-            auto evList = BuildUpcomingAstroEvents(snap);
-            for (size_t i = 0; i < evList.size(); ++i) {
-                addKv(L"Astro Event #" + std::to_wstring(i + 1), evList[i], L"Calendar");
+            addKv(L"EMI / Geomagnetic", snap.hasSpaceWeather ? kpBuf : L"--", (snap.flareKpEst >= 5.0) ? L"Storm" : L"Quiet");
+            addKv(L"Solar Activity", snap.hasSpaceWeather ? snap.spaceWeatherText : L"--", L"NASA DONKI");
+            if (cfg.useAlgorithmicEstimates && cfg.hasValidCoords) {
+                auto consts = BuildVisibleConstellations(cfg.latitude, cfg.longitude, 6);
+                for (size_t i = 0; i < consts.size(); ++i) {
+                    wchar_t ab[24] = {};
+                    swprintf_s(ab, L"~%.0f° alt", consts[i].altDeg);
+                    addKv(L"Sky: " + consts[i].name, ab, L"Visible");
+                }
+            }
+        } else if (mode == DetailWidgetKind::ActioHealth || mode == DetailWidgetKind::ActioOutdoor || mode == DetailWidgetKind::ActioClothing) {
+            ActivityMetrics act = ComputeActivityMetrics(cfg, snap, moonPhase01);
+            if (mode == DetailWidgetKind::ActioHealth) {
+                addKv(L"ARI / Cold Risk", act.ariStatus, act.ariNote);
+                addKv(L"Meteo-Stress", act.stressStatus, act.stressNote);
+                addKv(L"Driving Conditions", act.drivingStatus, L"Road / vis");
+                addKv(L"Car Wash / Laundry", act.carWashStatus, L"Next 6h");
+            } else if (mode == DetailWidgetKind::ActioOutdoor) {
+                addKv(L"Running", act.runningStatus, L"Outdoor");
+                addKv(L"Cycling", act.cyclingStatus, L"Wind / road");
+                addKv(L"Tennis / Golf", act.tennisGolfStatus, L"Court");
+                addKv(L"Fishing", act.fishingStatus, act.fishingNote);
+                addKv(L"Sightseeing / Sky", act.sightStatus, act.sightNote);
+            } else {
+                addKv(L"Recommended Outfit", act.outfitMain, L"Feels like");
+                addKv(L"Layers", act.outfitLayers, L"Comfort");
+                for (size_t i = 0; i < act.gearTags.size(); ++i) {
+                    addKv(L"Extra Gear #" + std::to_wstring(i + 1), act.gearTags[i], L"Suggested");
+                }
             }
         }
         return;
@@ -7256,15 +8661,22 @@ void DrawDetailTableOverlay(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush
         for (size_t i = 0; i < snap.daily.size(); ++i) {
             if (y + rowH > box.bottom - 4.0f) break;
             const auto& d = snap.daily[i];
-            wchar_t aBuf[16] = {};
-            swprintf_s(aBuf, L"%.0f", d.aqiValue);
+            std::wstring pStr = (d.pressureIsEst && !cfg.useAlgorithmicEstimates)
+                ? L"--"
+                : ((d.pressureIsEst ? L"~" : L"") + FormatPressureCompact(d.pressureHpa, cfg.pressureUnit));
+            std::wstring aStr = L"--";
+            if (!d.aqiIsEst || cfg.useAlgorithmicEstimates) {
+                wchar_t aBuf[16] = {};
+                swprintf_s(aBuf, d.aqiIsEst ? L"~%.0f" : L"%.0f", d.aqiValue);
+                aStr = aBuf;
+            }
             drawRowCells(fr, {
                 d.dayLabel,
                 FormatTempValue(d.tempMinC, cfg.tempUnit, true) + L".." + FormatTempValue(d.tempMaxC, cfg.tempUnit, true),
                 FormatPrecipValue(d.precipMm, cfg.precipUnit),
                 FormatWindValue(d.windSpeedKmh, cfg.windUnit) + L" " + WindDegToCompass16(d.windDirDeg),
-                FormatPressureCompact(d.pressureHpa, cfg.pressureUnit),
-                aBuf
+                pStr,
+                aStr
             }, false, (i % 2 == 1));
         }
     }
@@ -7378,6 +8790,10 @@ struct HudLayoutMetrics {
     float fullBelowTabsH = 516.0f;
     float fixedCardH = 600.0f;
     bool isDragging = false;
+    bool isDraggingProv = false;
+    bool dragProvIsAstro = false;
+    int dragProvFrom = -1;
+    int dragProvHover = -1;
     bool settingsView = false;
     bool sourcesView = false;
     HudCategory activeCat = HudCategory::Meteo;
@@ -7387,6 +8803,7 @@ struct HudLayoutMetrics {
     DetailWidgetKind hoursDet = DetailWidgetKind::None;
     DetailWidgetKind daysDet = DetailWidgetKind::None;
     DetailWidgetKind astroDet = DetailWidgetKind::None;
+    DetailWidgetKind actioDet = DetailWidgetKind::None;
     int hoursPage = 0;
     int daysPage = 0;
     int setMeteoPage = 0;
@@ -7404,6 +8821,10 @@ HudLayoutMetrics ComputeHudLayout(const Settings& cfg, const ForecastSnapshot& s
     {
         std::lock_guard<std::mutex> lock(g_hudUiMutex);
         m.isDragging = g_draggingHudBtn;
+        m.isDraggingProv = g_draggingProvider;
+        m.dragProvIsAstro = g_dragProviderIsAstro;
+        m.dragProvFrom = g_dragProviderFromIdx;
+        m.dragProvHover = g_dragProviderHoverIdx;
         m.settingsView = g_hudSettingsView;
         m.sourcesView = g_hudSourcesView;
         m.activeCat = g_hudCategory;
@@ -7413,6 +8834,7 @@ HudLayoutMetrics ComputeHudLayout(const Settings& cfg, const ForecastSnapshot& s
         m.hoursDet = g_hoursDetail;
         m.daysDet = g_daysDetail;
         m.astroDet = g_astroDetail;
+        m.actioDet = g_actioDetail;
         m.hoursPage = g_hoursPage;
         m.daysPage = g_daysPage;
         m.setMeteoPage = g_settingsMeteoPage;
@@ -7454,8 +8876,8 @@ HudLayoutMetrics ComputeHudLayout(const Settings& cfg, const ForecastSnapshot& s
         m.lineH = std::max(18.0f * dpi, m.baseF + 6.0f * dpi);
 
         m.heroH = std::max(126.0f * dpi, m.baseF * 3.15f + m.lineH * 3.4f);
-        m.row2H = std::max(168.0f * dpi, m.baseF * 2.0f + m.lineH * 5.3f);
-        m.row3H = std::max(154.0f * dpi, m.baseF * 2.0f + m.lineH * 4.9f);
+        m.row2H = std::max(176.0f * dpi, m.baseF * 2.2f + m.lineH * 5.6f);
+        m.row3H = std::max(162.0f * dpi, m.baseF * 2.2f + m.lineH * 5.2f);
         m.bodyAreaH = m.heroH + 10.0f + m.row2H + 10.0f + m.row3H;
         m.astroH = (m.bodyAreaH - 20.0f) / 3.0f;
         m.fullBelowTabsH = m.subBarH + 10.0f + m.bodyAreaH;
@@ -7464,14 +8886,14 @@ HudLayoutMetrics ComputeHudLayout(const Settings& cfg, const ForecastSnapshot& s
 
         if (m.settingsView) {
             float srcSectionH = (m.expSec == ExpandedSection::None)
-                ? (8.0f * (m.lineH + 4.0f) + 6.0f * (m.lineH + 2.0f) + 22.0f)
+                ? (8.0f * (m.lineH + 5.0f) + 7.0f * (m.lineH + 2.0f) + 28.0f)
                 : 0.0f;
             int sRows = 4;
             if (m.expSec == ExpandedSection::Sky) sRows += 6;
             if (m.expSec == ExpandedSection::Precipitation) sRows += 4;
             if (m.expSec == ExpandedSection::Effects) sRows += 10;
             if (m.expSec == ExpandedSection::Performance) sRows += (cfg.performanceMode == PerformanceMode::Custom) ? 5 : 1;
-            float settingsContentH = m.padY * 2.0f + m.topBarH + 8.0f + m.tabBarH + 10.0f + srcSectionH + sRows * (m.lineH + 11.0f) + 12.0f;
+            float settingsContentH = m.padY * 2.0f + m.topBarH + 8.0f + m.tabBarH + 10.0f + srcSectionH + sRows * (m.lineH + 11.0f) + 14.0f;
             m.totalContentH = std::max(m.fixedCardH, settingsContentH);
         } else if (m.sourcesView) {
             float srcH = std::max(m.fullBelowTabsH, 22.0f * std::max(18.0f, m.lineH + 1.5f) + 20.0f);
@@ -7530,9 +8952,200 @@ HudLayoutMetrics ComputeHudLayout(const Settings& cfg, const ForecastSnapshot& s
     return m;
 }
 
+void DrawHudActioTab(ID2D1DCRenderTarget* rt, ID2D1SolidColorBrush* brush,
+                     const Settings& cfg, const ForecastSnapshot& snap,
+                     const HudLayoutMetrics& m, double hour, double moonPhase01, double timeSec,
+                     float innerLeft, float innerRight, float innerW, float curY, float lineH,
+                     std::vector<InteractiveControl>& nextControls) {
+    float dpi = g_primaryDpiScale;
+    D2D1_RECT_F aBar = D2D1::RectF(innerLeft, curY, innerRight, curY + m.subBarH);
+    brush->SetOpacity(1.0f);
+    brush->SetColor(D2D1::ColorF(0.24f, 0.76f, 0.56f, 0.13f));
+    rt->FillRoundedRectangle(D2D1::RoundedRect(aBar, 10.0f, 10.0f), brush);
+    brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.12f));
+    rt->DrawRoundedRectangle(D2D1::RoundedRect(aBar, 10.0f, 10.0f), brush, 1.0f);
+
+    g_hudTitleFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+    if (cfg.useAlgorithmicEstimates) {
+        const wchar_t* actioHdr = L"ACTIVITY & COMFORT ESTIMATES (~)";
+        const wchar_t* actioDisc = L"Heuristic estimates only – not medical or road-safety advice";
+        brush->SetColor(cfg.colorHudText);
+        rt->DrawTextW(actioHdr, static_cast<UINT32>(wcslen(actioHdr)), g_hudTitleFormat,
+                      D2D1::RectF(aBar.left + 8.0f, aBar.top + 3.0f, aBar.right - 8.0f, aBar.top + m.subBarH * 0.56f),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.70f));
+        rt->DrawTextW(actioDisc, static_cast<UINT32>(wcslen(actioDisc)), g_hudPillFormat,
+                      D2D1::RectF(aBar.left + 8.0f, aBar.top + m.subBarH * 0.48f, aBar.right - 8.0f, aBar.bottom - 2.0f),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    } else {
+        const wchar_t* actioOff = L"ACTIVITY INDICES DISABLED (enable algorithmic estimates in settings)";
+        brush->SetColor(cfg.colorHudText);
+        rt->DrawTextW(actioOff, static_cast<UINT32>(wcslen(actioOff)), g_hudTitleFormat,
+                      D2D1::RectF(aBar.left + 8.0f, aBar.top + (m.subBarH - lineH) * 0.5f, aBar.right - 8.0f, aBar.bottom),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    }
+    g_hudTitleFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+    curY += m.subBarH + 10.0f;
+
+    if (m.actioDet != DetailWidgetKind::None) {
+        D2D1_RECT_F detBox = D2D1::RectF(innerLeft, curY, innerRight, curY + m.bodyAreaH);
+        const wchar_t* act = (m.actioDet == DetailWidgetKind::ActioHealth)
+            ? L"toggle_actio_detail_health"
+            : ((m.actioDet == DetailWidgetKind::ActioOutdoor) ? L"toggle_actio_detail_outdoor" : L"toggle_actio_detail_clothing");
+        nextControls.push_back(InteractiveControl{detBox, act, L"", D2D1::ColorF(0, 0, 0, 0), L""});
+        DrawDetailTableOverlay(rt, brush, cfg, snap, false, m.actioDet, hour, moonPhase01, detBox, lineH);
+        return;
+    }
+
+    ActivityMetrics act = ComputeActivityMetrics(cfg, snap, moonPhase01);
+    float pillH = std::max(20.0f * dpi, m.baseF * 1.65f);
+    float iconSz = std::clamp(m.astroH * 0.34f, 34.0f * dpi, 54.0f * dpi);
+    float colW3 = (innerW - 28.0f) / 3.0f;
+
+    D2D1_RECT_F cHealth = D2D1::RectF(innerLeft, curY, innerRight, curY + m.astroH);
+    nextControls.push_back(InteractiveControl{cHealth, L"toggle_actio_detail_health", L"", D2D1::ColorF(0, 0, 0, 0), L""});
+    brush->SetColor(D2D1::ColorF(0.88f, 0.38f, 0.42f, 0.13f));
+    rt->FillRoundedRectangle(D2D1::RoundedRect(cHealth, 10.0f, 10.0f), brush);
+    brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.10f));
+    rt->DrawRoundedRectangle(D2D1::RoundedRect(cHealth, 10.0f, 10.0f), brush, 1.0f);
+
+    int ariLvl = (act.ariStatus == L"~High") ? 2 : ((act.ariStatus == L"~Moderate") ? 1 : 0);
+    int strLvl = (act.stressStatus == L"~High") ? 2 : ((act.stressStatus == L"~Moderate") ? 1 : 0);
+    bool kpStorm = snap.hasSpaceWeather && snap.flareKpEst >= 5.0;
+    bool washOk = (act.carWashStatus == L"~Wash OK" || act.carWashStatus == L"~Fair wash");
+
+    auto drawHealthCol = [&](int idx, const wchar_t* title, const std::wstring& status, const std::wstring& sub, D2D1_COLOR_F col) {
+        float x0 = cHealth.left + 8.0f + idx * colW3;
+        float cx = x0 + colW3 * 0.5f;
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.72f));
+        rt->DrawTextW(title, static_cast<UINT32>(wcslen(title)), g_hudPillFormat,
+                      D2D1::RectF(x0, cHealth.top + 6.0f, x0 + colW3, cHealth.top + 6.0f + lineH), brush);
+
+        float icoCy = cHealth.top + lineH + iconSz * 0.54f + 4.0f;
+        if (idx == 0) DrawActioAriMaskIcon(rt, brush, cx, icoCy, iconSz, ariLvl, col, timeSec);
+        else if (idx == 1) DrawActioMeteoHeadIcon(rt, brush, cx, icoCy, iconSz, strLvl, kpStorm, col, timeSec);
+        else DrawActioCarWashIcon(rt, brush, cx, icoCy, iconSz, col, washOk, timeSec);
+
+        D2D1_RECT_F rPill = D2D1::RectF(x0 + 8.0f, cHealth.bottom - lineH - pillH - 6.0f,
+                                        x0 + colW3 - 8.0f, cHealth.bottom - lineH - 6.0f);
+        DrawAutoFitStatusPill(rt, brush, rPill, status.c_str(), col, m.baseF * 1.35f);
+
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.80f));
+        rt->DrawTextW(sub.c_str(), static_cast<UINT32>(sub.size()), g_hudPillFormat,
+                      D2D1::RectF(x0 + 2.0f, cHealth.bottom - lineH - 3.0f, x0 + colW3 - 2.0f, cHealth.bottom - 3.0f),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    };
+    drawHealthCol(0, L"ARI RISK", act.ariStatus, act.ariNote, act.ariCol);
+    drawHealthCol(1, L"METEO-STRESS", act.stressStatus, act.stressNote, act.stressCol);
+    drawHealthCol(2, L"DRIVING & WASH", act.drivingStatus, act.carWashStatus, act.drivingCol);
+    DrawInfoIconButton(rt, brush, cfg, cHealth, nextControls);
+
+    curY += m.astroH + 10.0f;
+
+    D2D1_RECT_F cOutdoor = D2D1::RectF(innerLeft, curY, innerRight, curY + m.astroH);
+    nextControls.push_back(InteractiveControl{cOutdoor, L"toggle_actio_detail_outdoor", L"", D2D1::ColorF(0, 0, 0, 0), L""});
+    brush->SetColor(D2D1::ColorF(0.24f, 0.62f, 0.92f, 0.14f));
+    rt->FillRoundedRectangle(D2D1::RoundedRect(cOutdoor, 10.0f, 10.0f), brush);
+    brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.10f));
+    rt->DrawRoundedRectangle(D2D1::RoundedRect(cOutdoor, 10.0f, 10.0f), brush, 1.0f);
+
+    float sX0 = cOutdoor.left + 8.0f;
+    brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.72f));
+    rt->DrawTextW(L"SPORT", 5, g_hudPillFormat, D2D1::RectF(sX0, cOutdoor.top + 6.0f, sX0 + colW3, cOutdoor.top + 6.0f + lineH), brush);
+
+    float runA = (act.runningStatus.find(L"Ideal") != std::wstring::npos) ? 1.0f : ((act.runningStatus.find(L"Good") != std::wstring::npos) ? 0.68f : 0.25f);
+    float bikeA = (act.cyclingStatus.find(L"Safe") != std::wstring::npos) ? 1.0f : ((act.cyclingStatus.find(L"Windy") != std::wstring::npos) ? 0.65f : 0.25f);
+    float courtA = (act.tennisGolfStatus.find(L"Playable") != std::wstring::npos) ? 1.0f : 0.25f;
+    D2D1_RECT_F spIconBox = D2D1::RectF(sX0 + 4.0f, cOutdoor.top + lineH + 6.0f, sX0 + colW3 - 4.0f, cOutdoor.top + lineH + iconSz + 6.0f);
+    DrawActioSportIcons(rt, brush, spIconBox, runA, bikeA, courtA);
+
+    float sy = spIconBox.bottom + 2.0f;
+    float sRowH = std::max(13.5f, (cOutdoor.bottom - sy - 4.0f) / 3.0f);
+    brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.88f));
+    rt->DrawTextW(act.runningStatus.c_str(), static_cast<UINT32>(act.runningStatus.size()), g_hudPillFormat, D2D1::RectF(sX0, sy, sX0 + colW3, sy + sRowH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    sy += sRowH;
+    rt->DrawTextW(act.cyclingStatus.c_str(), static_cast<UINT32>(act.cyclingStatus.size()), g_hudPillFormat, D2D1::RectF(sX0, sy, sX0 + colW3, sy + sRowH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    sy += sRowH;
+    rt->DrawTextW(act.tennisGolfStatus.c_str(), static_cast<UINT32>(act.tennisGolfStatus.size()), g_hudPillFormat, D2D1::RectF(sX0, sy, sX0 + colW3, sy + sRowH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+
+    auto drawOutCol = [&](int idx, const wchar_t* title, const std::wstring& status, const std::wstring& sub, D2D1_COLOR_F col) {
+        float x0 = sX0 + idx * colW3;
+        float cx = x0 + colW3 * 0.5f;
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.72f));
+        rt->DrawTextW(title, static_cast<UINT32>(wcslen(title)), g_hudPillFormat, D2D1::RectF(x0, cOutdoor.top + 6.0f, x0 + colW3, cOutdoor.top + 6.0f + lineH), brush);
+
+        float icoCy = cOutdoor.top + lineH + iconSz * 0.54f + 4.0f;
+        if (idx == 1) DrawActioFishingIcon(rt, brush, cx, icoCy, iconSz, col, (act.fishingStatus == L"~Peak"), timeSec);
+        else DrawActioSightseeingIcon(rt, brush, cx, icoCy, iconSz, snap.isDay, col, timeSec);
+
+        D2D1_RECT_F rPill = D2D1::RectF(x0 + 8.0f, cOutdoor.bottom - lineH - pillH - 6.0f,
+                                        x0 + colW3 - 8.0f, cOutdoor.bottom - lineH - 6.0f);
+        DrawAutoFitStatusPill(rt, brush, rPill, status.c_str(), col, m.baseF * 1.35f);
+
+        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.80f));
+        rt->DrawTextW(sub.c_str(), static_cast<UINT32>(sub.size()), g_hudPillFormat,
+                      D2D1::RectF(x0 + 2.0f, cOutdoor.bottom - lineH - 3.0f, x0 + colW3 - 2.0f, cOutdoor.bottom - 3.0f),
+                      brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    };
+    drawOutCol(1, L"FISHING", act.fishingStatus, act.fishingNote, act.fishingCol);
+    drawOutCol(2, snap.isDay ? L"SIGHTSEEING" : L"STARGAZING", act.sightStatus, act.sightNote, act.sightCol);
+    DrawInfoIconButton(rt, brush, cfg, cOutdoor, nextControls);
+
+    curY += m.astroH + 10.0f;
+
+    D2D1_RECT_F cCloth = D2D1::RectF(innerLeft, curY, innerRight, curY + m.astroH);
+    nextControls.push_back(InteractiveControl{cCloth, L"toggle_actio_detail_clothing", L"", D2D1::ColorF(0, 0, 0, 0), L""});
+    brush->SetColor(D2D1::ColorF(0.32f, 0.72f, 0.62f, 0.14f));
+    rt->FillRoundedRectangle(D2D1::RoundedRect(cCloth, 10.0f, 10.0f), brush);
+    brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.10f));
+    rt->DrawRoundedRectangle(D2D1::RoundedRect(cCloth, 10.0f, 10.0f), brush, 1.0f);
+
+    float dollW = std::clamp(112.0f * dpi, 92.0f, innerW * 0.24f);
+    D2D1_RECT_F dollBox = D2D1::RectF(cCloth.left + 10.0f, cCloth.top + 6.0f, cCloth.left + 10.0f + dollW, cCloth.bottom - 6.0f);
+    DrawActioClothingDoll(rt, brush, snap, dollBox);
+
+    float infoL = dollBox.right + 10.0f;
+    float infoR = cCloth.right - 26.0f;
+    float infoW = std::max(80.0f, infoR - infoL);
+
+    g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+    brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.72f));
+    rt->DrawTextW(L"CLOTHING ADVICE", 15, g_hudPillFormat, D2D1::RectF(infoL, cCloth.top + 8.0f, infoR, cCloth.top + 8.0f + lineH), brush);
+    g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+
+    D2D1_RECT_F outfitPill = D2D1::RectF(infoL, cCloth.top + 10.0f + lineH, infoL + std::min(infoW, 210.0f * dpi), cCloth.top + 10.0f + lineH + pillH + 4.0f);
+    DrawAutoFitStatusPill(rt, brush, outfitPill, act.outfitMain.c_str(), act.outfitCol, m.baseF * 1.55f);
+
+    brush->SetColor(cfg.colorHudText);
+    rt->DrawTextW(act.outfitLayers.c_str(), static_cast<UINT32>(act.outfitLayers.size()), g_hudBodyFormat,
+                  D2D1::RectF(infoL, outfitPill.bottom + 6.0f, infoR, outfitPill.bottom + 6.0f + lineH),
+                  brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+
+    if (!act.gearTags.empty()) {
+        int nTags = std::min<int>(static_cast<int>(act.gearTags.size()), 4);
+        float tagGap = 6.0f;
+        float tagW = std::min(102.0f * dpi, (infoW - (nTags - 1) * tagGap) / static_cast<float>(nTags));
+        float tx = infoL;
+        float ty = cCloth.bottom - lineH - 10.0f;
+        for (int i = 0; i < nTags; ++i) {
+            D2D1_RECT_F tr = D2D1::RectF(tx, ty, tx + tagW, ty + lineH + 2.0f);
+            brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.10f));
+            rt->FillRoundedRectangle(D2D1::RoundedRect(tr, 5.0f, 5.0f), brush);
+            brush->SetColor(D2D1::ColorF(act.outfitCol.r, act.outfitCol.g, act.outfitCol.b, 0.55f));
+            rt->DrawRoundedRectangle(D2D1::RoundedRect(tr, 5.0f, 5.0f), brush, 1.0f);
+            brush->SetColor(cfg.colorHudText);
+            rt->DrawTextW(act.gearTags[i].c_str(), static_cast<UINT32>(act.gearTags[i].size()), g_hudPillFormat, tr, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+            tx += tagW + tagGap;
+        }
+    }
+    DrawInfoIconButton(rt, brush, cfg, cCloth, nextControls);
+}
+
 void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const ForecastSnapshot& snap,
-                           const GeneralEffectsState& fx, float cloudPct01, double moonPhase01,
-                           bool sunOn, bool moonOn, double hour, const HudLayoutMetrics& m, double timeSec) {
+                           const GeneralEffectsState& fx, PrecipKind activePrecipKind,
+                           float cloudPct01, double moonPhase01,
+                           bool sunOn, bool moonOn, double hour, float windCloudVx,
+                           const HudLayoutMetrics& m, double timeSec) {
     ID2D1DCRenderTarget* rt = surf.rt;
     ID2D1SolidColorBrush* brush = surf.sharedBrush;
     if (!rt || !brush || !m.showButton) return;
@@ -7550,6 +9163,7 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
     if (!EnsureDirectWrite(cfg.hudFontSizePx * g_primaryDpiScale, circleFontPx)) return;
 
     std::vector<InteractiveControl> nextControls;
+    std::vector<ProviderRowHit> nextProviderRows;
 
     if (m.expanded) {
         float left = m.cardL;
@@ -7588,7 +9202,7 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
         btnCursorX -= 33.0f * dpi;
 
         D2D1_RECT_F resetRect = D2D1::RectF(btnCursorX - 56.0f * dpi, curY + 2.0f, btnCursorX, curY + m.topBarH - 2.0f);
-        InteractiveControl icReset{resetRect, L"forecast_reset", L"RESET", D2D1::ColorF(0.86f, 0.38f, 0.38f, 0.92f), L""};
+        InteractiveControl icReset{resetRect, L"forecast_reset", L"CLEAR", D2D1::ColorF(0.86f, 0.38f, 0.38f, 0.92f), L""};
         DrawRoundedPillButton(rt, brush, cfg, icReset);
         nextControls.push_back(icReset);
         btnCursorX -= 61.0f * dpi;
@@ -7608,11 +9222,30 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
 
         curY += m.topBarH + 8.0f;
 
-        float catW = (innerW - 8.0f) * 0.5f;
-        DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft, curY, innerLeft + catW, curY + m.tabBarH),
-                          L"Meteo", L"cat_meteo", (!m.settingsView && !m.sourcesView && m.activeCat == HudCategory::Meteo), nextControls);
-        DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft + catW + 8.0f, curY, innerRight, curY + m.tabBarH),
-                          L"Astro", L"cat_astro", (!m.settingsView && !m.sourcesView && m.activeCat == HudCategory::Astro), nextControls);
+        if (m.settingsView) {
+            float resetW = std::clamp(88.0f * dpi, 72.0f, innerW * 0.22f);
+            float catW = (innerW - resetW - 18.0f) / 3.0f;
+            DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft, curY, innerLeft + catW, curY + m.tabBarH),
+                              L"Meteo", L"cat_meteo", false, nextControls);
+            DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft + catW + 6.0f, curY, innerLeft + catW * 2.0f + 6.0f, curY + m.tabBarH),
+                              L"Astro", L"cat_astro", false, nextControls);
+            DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft + catW * 2.0f + 12.0f, curY, innerLeft + catW * 3.0f + 12.0f, curY + m.tabBarH),
+                              L"Actio", L"cat_actio", false, nextControls);
+            InteractiveControl icDef{
+                D2D1::RectF(innerRight - resetW, curY, innerRight, curY + m.tabBarH),
+                L"reset_hud_defaults", L"Reset def", D2D1::ColorF(0.95f, 0.62f, 0.24f, 0.92f), L""
+            };
+            DrawRoundedPillButton(rt, brush, cfg, icDef);
+            nextControls.push_back(icDef);
+        } else {
+            float catW = (innerW - 12.0f) / 3.0f;
+            DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft, curY, innerLeft + catW, curY + m.tabBarH),
+                              L"Meteo", L"cat_meteo", (!m.sourcesView && m.activeCat == HudCategory::Meteo), nextControls);
+            DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft + catW + 6.0f, curY, innerLeft + catW * 2.0f + 6.0f, curY + m.tabBarH),
+                              L"Astro", L"cat_astro", (!m.sourcesView && m.activeCat == HudCategory::Astro), nextControls);
+            DrawModeTabButton(rt, brush, cfg, D2D1::RectF(innerLeft + catW * 2.0f + 12.0f, curY, innerRight, curY + m.tabBarH),
+                              L"Actio", L"cat_actio", (!m.sourcesView && m.activeCat == HudCategory::Actio), nextControls);
+        }
 
         curY += m.tabBarH + 8.0f;
 
@@ -7622,46 +9255,50 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 float colW = (innerW - colGap) * 0.5f;
                 float colLeftX[2] = {innerLeft, innerLeft + colW + colGap};
 
-                const std::vector<std::wstring> meteoList = {
-                    L"open_meteo", L"met_norway", L"seven_timer", L"weatherapi",
-                    L"openweathermap", L"visual_crossing", L"tomorrow_io", L"custom_api"
-                };
-                const std::vector<std::wstring> astroList = {
-                    L"sunrise_sunset_io", L"open_meteo", L"weatherapi",
-                    L"nasa_donki", L"nasa_neows", L"visual_crossing", L"custom_api", L"local_file"
-                };
-
                 std::wstring pMain, pSub, pNorm;
                 FormatPressureSplit(snap.pressureHpa, cfg.pressureUnit, pMain, pSub, pNorm);
                 std::wstring aMain, aSub;
                 FormatAqiSplit(snap.aqiValue, snap.pm25Value, cfg.aqiUnit, aMain, aSub);
-                bool fogHigh = (snap.valid && snap.mTemp.available && snap.mDewPoint.available && (snap.tempC - snap.dewPointC <= 2.0));
-                std::wstring fogTxt = (snap.valid && snap.mTemp.available && snap.mDewPoint.available)
-                    ? (fogHigh ? L"High" : ((snap.tempC - snap.dewPointC <= 5.0) ? L"Med" : L"Low"))
+                bool fogAvail = (snap.valid && snap.mTemp.available && snap.mDewPoint.available);
+                bool fogHigh = (fogAvail && (snap.tempC - snap.dewPointC <= 2.0));
+                std::wstring fogTxt = (fogAvail && cfg.useAlgorithmicEstimates)
+                    ? (fogHigh ? L"~High" : ((snap.tempC - snap.dewPointC <= 5.0) ? L"~Med" : L"~Low"))
                     : L"--";
 
-                using ParamRow = std::pair<std::wstring, std::pair<std::wstring, bool>>;
-                std::vector<ParamRow> meteoPages[3] = {
+                struct ParamRowEntry {
+                    std::wstring name;
+                    std::wstring val;
+                    MetricOrigin origin;
+                };
+
+                auto mOrg = [&](const MetricMeta& mm, bool localOk = false) {
+                    return ClassifyMetricOrigin(snap, mm, cfg.primarySource, localOk && cfg.useAlgorithmicEstimates);
+                };
+                auto aOrg = [&](const MetricMeta& mm, bool localOk = false) {
+                    return ClassifyMetricOrigin(snap, mm, cfg.astroPrimarySource, localOk && cfg.useAlgorithmicEstimates);
+                };
+
+                std::vector<ParamRowEntry> meteoPages[3] = {
                     {
-                        {L"Temp now",   {snap.valid && snap.mTemp.available ? FormatTempValue(snap.tempC, cfg.tempUnit, false) : L"--", snap.valid && snap.mTemp.available}},
-                        {L"Wind speed", {snap.valid && snap.mWind.available ? FormatWindValue(snap.windSpeedKmh, cfg.windUnit) : L"--", snap.valid && snap.mWind.available}},
-                        {L"Wind dir",   {snap.valid && snap.mWind.available ? WindDegToCompass16(snap.windDirDeg) : L"--", snap.valid && snap.mWind.available}},
-                        {L"Pressure",   {snap.valid && snap.mPressure.available ? (pMain + L" " + pSub) : L"--", snap.valid && snap.mPressure.available}},
-                        {L"Humidity",   {snap.valid && snap.mHumidity.available ? FormatHumidityValue(snap.humidityPct, cfg.humidityUnit) : L"--", snap.valid && snap.mHumidity.available}}
+                        {L"Temp now",   snap.valid && snap.mTemp.available ? FormatTempValue(snap.tempC, cfg.tempUnit, false) : L"--", mOrg(snap.mTemp)},
+                        {L"Wind speed", snap.valid && snap.mWind.available ? FormatWindValue(snap.windSpeedKmh, cfg.windUnit) : L"--", mOrg(snap.mWind)},
+                        {L"Wind dir",   snap.valid && snap.mWind.available ? WindDegToCompass16(snap.windDirDeg) : L"--", mOrg(snap.mWind)},
+                        {L"Pressure",   snap.valid && snap.mPressure.available ? (pMain + L" " + pSub) : L"--", mOrg(snap.mPressure)},
+                        {L"Humidity",   snap.valid && snap.mHumidity.available ? FormatHumidityValue(snap.humidityPct, cfg.humidityUnit) : L"--", mOrg(snap.mHumidity)}
                     },
                     {
-                        {L"Max temp",   {snap.valid && snap.hasTodayMinMax ? FormatTempValue(snap.todayMaxC, cfg.tempUnit, false) : L"--", snap.valid && snap.hasTodayMinMax}},
-                        {L"Min temp",   {snap.valid && snap.hasTodayMinMax ? FormatTempValue(snap.todayMinC, cfg.tempUnit, false) : L"--", snap.valid && snap.hasTodayMinMax}},
-                        {L"Clouds",     {snap.valid && snap.mClouds.available ? FormatCloudValue(snap.cloudCoverPct, cfg.cloudUnit) : L"--", snap.valid && snap.mClouds.available}},
-                        {L"Precip",     {snap.valid && snap.mPrecip.available ? FormatPrecipValue(snap.precipMm, cfg.precipUnit) : L"--", snap.valid && snap.mPrecip.available}},
-                        {L"Wind gusts", {snap.valid && snap.mGusts.available ? FormatWindValue(snap.windGustsKmh, cfg.windUnit) : L"--", snap.valid && snap.mGusts.available}}
+                        {L"Max temp",   snap.valid && snap.hasTodayMinMax ? FormatTempValue(snap.todayMaxC, cfg.tempUnit, false) : L"--", mOrg(snap.mTodayMinMax)},
+                        {L"Min temp",   snap.valid && snap.hasTodayMinMax ? FormatTempValue(snap.todayMinC, cfg.tempUnit, false) : L"--", mOrg(snap.mTodayMinMax)},
+                        {L"Clouds",     snap.valid && snap.mClouds.available ? FormatCloudValue(snap.cloudCoverPct, cfg.cloudUnit) : L"--", mOrg(snap.mClouds)},
+                        {L"Precip",     snap.valid && snap.mPrecip.available ? FormatPrecipValue(snap.precipMm, cfg.precipUnit) : L"--", mOrg(snap.mPrecip)},
+                        {L"Wind gusts", snap.valid && snap.mGusts.available ? FormatWindValue(snap.windGustsKmh, cfg.windUnit) : L"--", mOrg(snap.mGusts)}
                     },
                     {
-                        {L"Fog",        {fogTxt, snap.valid && snap.mTemp.available && snap.mDewPoint.available}},
-                        {L"Visibility", {snap.valid && snap.mVisibility.available ? FormatVisibilityValue(snap.visibilityM, cfg.visibilityUnit) : L"--", snap.valid && snap.mVisibility.available}},
-                        {L"Dew point",  {snap.valid && snap.mDewPoint.available ? FormatTempValue(snap.dewPointC, cfg.tempUnit, false) : L"--", snap.valid && snap.mDewPoint.available}},
-                        {L"Air quality",{snap.valid && snap.mAqi.available ? (aMain + L" " + aSub) : L"--", snap.valid && snap.mAqi.available}},
-                        {L"Condition",  {snap.valid && snap.mCondition.available ? WmoCodeToLabel(snap.weatherCode) : L"--", snap.valid && snap.mCondition.available}}
+                        {L"Fog",        fogTxt, (fogAvail && cfg.useAlgorithmicEstimates) ? MetricOrigin::Local : MetricOrigin::Unavailable},
+                        {L"Visibility", snap.valid && snap.mVisibility.available ? FormatVisibilityValue(snap.visibilityM, cfg.visibilityUnit) : L"--", mOrg(snap.mVisibility)},
+                        {L"Dew point",  snap.valid && snap.mDewPoint.available ? FormatTempValue(snap.dewPointC, cfg.tempUnit, false) : L"--", mOrg(snap.mDewPoint)},
+                        {L"Air quality",snap.valid && snap.mAqi.available ? (aMain + L" " + aSub) : L"--", mOrg(snap.mAqi)},
+                        {L"Condition",  snap.valid && snap.mCondition.available ? WmoCodeToLabel(snap.weatherCode) : L"--", mOrg(snap.mCondition)}
                     }
                 };
 
@@ -7676,32 +9313,32 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 ComputeLunarEphemerisDisplay(moonPhase01, hour, effMr, effMs, cfg.latitude, altDeg, azDeg, nextNewD, nextFullD);
 
                 wchar_t kpBuf[24] = {}, illumBuf[24] = {}, altBuf[24] = {}, azBuf[32] = {};
-                swprintf_s(kpBuf, L"Kp %.1f", snap.flareKpEst);
-                swprintf_s(illumBuf, L"%.0f%%", 50.0 * (1.0 - std::cos(moonPhase01 * 2.0 * kPi)));
-                swprintf_s(altBuf, L"%.0f°", altDeg);
-                swprintf_s(azBuf, L"%.0f° %s", azDeg, WindDegToCompass16(azDeg));
+                swprintf_s(kpBuf, L"~Kp %.1f", snap.flareKpEst);
+                swprintf_s(illumBuf, L"~%.0f%%", 50.0 * (1.0 - std::cos(moonPhase01 * 2.0 * kPi)));
+                swprintf_s(altBuf, L"~%.0f°", altDeg);
+                swprintf_s(azBuf, L"~%.0f° %s", azDeg, WindDegToCompass16(azDeg));
 
-                std::vector<ParamRow> astroPages[3] = {
+                std::vector<ParamRowEntry> astroPages[3] = {
                     {
-                        {L"Sunrise",    {FormatHourHhMm(effSr), snap.valid && snap.hasSunTimes}},
-                        {L"Sunset",     {FormatHourHhMm(effSs), snap.valid && snap.hasSunTimes}},
-                        {L"UV index",   {snap.valid && snap.mUv.available ? FormatUvValue(snap.uvIndex, cfg.uvUnit) : L"--", snap.valid && snap.mUv.available}},
-                        {L"EMI index",  {kpBuf, snap.hasSpaceWeather}},
-                        {L"Moon phase", {MoonPhaseToName(moonPhase01), true}}
+                        {L"Sunrise",    (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasSunTimes ? L"" : L"~") + FormatHourHhMm(effSr)) : L"--", aOrg(snap.mSunTimes, true)},
+                        {L"Sunset",     (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasSunTimes ? L"" : L"~") + FormatHourHhMm(effSs)) : L"--", aOrg(snap.mSunTimes, true)},
+                        {L"UV index",   snap.valid && snap.mUv.available ? FormatUvValue(snap.uvIndex, cfg.uvUnit) : L"--", aOrg(snap.mUv)},
+                        {L"EMI index",  snap.hasSpaceWeather ? kpBuf : L"--", aOrg(snap.mSpaceWeather)},
+                        {L"Moon phase", cfg.useAlgorithmicEstimates ? MoonPhaseToName(moonPhase01) : L"--", cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable}
                     },
                     {
-                        {L"Moonrise",   {FormatHourHhMm(effMr), snap.valid && snap.hasMoonTimes}},
-                        {L"Moonset",    {FormatHourHhMm(effMs), snap.valid && snap.hasMoonTimes}},
-                        {L"Moon illum", {illumBuf, true}},
-                        {L"Moon alt",   {altBuf, true}},
-                        {L"Moon az",    {azBuf, true}}
+                        {L"Moonrise",   (snap.hasMoonTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasMoonTimes ? L"" : L"~") + FormatHourHhMm(effMr)) : L"--", aOrg(snap.mMoonTimes, true)},
+                        {L"Moonset",    (snap.hasMoonTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasMoonTimes ? L"" : L"~") + FormatHourHhMm(effMs)) : L"--", aOrg(snap.mMoonTimes, true)},
+                        {L"Moon illum", cfg.useAlgorithmicEstimates ? illumBuf : L"--", cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable},
+                        {L"Moon alt",   cfg.useAlgorithmicEstimates ? altBuf : L"--", cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable},
+                        {L"Moon az",    cfg.useAlgorithmicEstimates ? azBuf : L"--", cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable}
                     },
                     {
-                        {L"Golden start",{FormatHourHhMm(effSs - 0.75), snap.hasGoldenHour || snap.hasSunTimes}},
-                        {L"Golden end",  {FormatHourHhMm(effSs), snap.hasGoldenHour || snap.hasSunTimes}},
-                        {L"Blue start",  {FormatHourHhMm(effSs), snap.hasSunTimes}},
-                        {L"Blue end",    {FormatHourHhMm(effSs + 0.45), snap.hasSunTimes}},
-                        {L"Daylight",    {FormatDurationHhMm(dayLenH), snap.hasSunTimes}}
+                        {L"Golden start",cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSs - 0.75)) : L"--", aOrg(snap.mGoldenHour, true)},
+                        {L"Golden end",  cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSs)) : L"--", aOrg(snap.mGoldenHour, true)},
+                        {L"Blue start",  cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSs)) : L"--", cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable},
+                        {L"Blue end",    cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSs + 0.45)) : L"--", cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable},
+                        {L"Daylight",    (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasSunTimes ? L"" : L"~") + FormatDurationHhMm(dayLenH)) : L"--", snap.hasSunTimes ? aOrg(snap.mSunTimes, true) : (cfg.useAlgorithmicEstimates ? MetricOrigin::Local : MetricOrigin::Unavailable)}
                     }
                 };
 
@@ -7714,28 +9351,98 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     float cx1 = cx0 + colW;
                     float cy = colStartY;
 
-                    const auto& srcList = isAstroCol ? astroList : meteoList;
+                    const auto& srcList = isAstroCol ? cfg.astroOrder : cfg.meteoOrder;
                     const std::wstring& selectedSrc = isAstroCol ? cfg.astroPrimarySource : cfg.primarySource;
                     int pIdx = std::clamp(isAstroCol ? m.setAstroPage : m.setMeteoPage, 0, 2);
 
-                    for (const auto& sId : srcList) {
+                    for (int rowIdx = 0; rowIdx < static_cast<int>(srcList.size()); ++rowIdx) {
+                        const auto& sId = srcList[rowIdx];
                         bool isSel = (selectedSrc == sId);
-                        D2D1_RECT_F sRect = D2D1::RectF(cx0, cy, cx1, cy + lineH + 2.0f);
-                        brush->SetColor(isSel ? D2D1::ColorF(0.28f, 0.72f, 1.0f, 0.28f) : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.04f));
+                        bool isDisabled = (cfg.disabledProviders.count(sId) > 0);
+                        bool missingKey = ProviderRequiresApiKey(sId) && GetProviderApiKey(sId, cfg).empty();
+                        bool isDraggedRow = m.isDraggingProv && (m.dragProvIsAstro == isAstroCol) && (m.dragProvFrom == rowIdx);
+                        bool isDropTarget = m.isDraggingProv && (m.dragProvIsAstro == isAstroCol) && (m.dragProvHover == rowIdx) && (m.dragProvFrom != rowIdx);
+
+                        float rowH = lineH + 3.0f;
+                        D2D1_RECT_F sRect = D2D1::RectF(cx0, cy, cx1, cy + rowH);
+                        D2D1_RECT_F gripRect = D2D1::RectF(cx0, cy, cx0 + 18.0f * dpi, cy + rowH);
+                        float cbSz = std::min(13.0f * dpi, rowH - 6.0f);
+                        float cbX = gripRect.right + 2.0f;
+                        float cbY = cy + (rowH - cbSz) * 0.5f;
+                        D2D1_RECT_F cbRect = D2D1::RectF(cbX, cbY, cbX + cbSz, cbY + cbSz);
+
+                        nextProviderRows.push_back(ProviderRowHit{sRect, gripRect, isAstroCol, rowIdx, sId});
+
+                        if (isDropTarget) {
+                            brush->SetColor(D2D1::ColorF(0.35f, 0.85f, 1.0f, 0.95f));
+                            rt->DrawLine(D2D1::Point2F(cx0, cy - 1.5f), D2D1::Point2F(cx1, cy - 1.5f), brush, 2.2f);
+                        }
+
+                        D2D1_COLOR_F rowBg = isDraggedRow
+                            ? D2D1::ColorF(0.35f, 0.78f, 1.0f, 0.36f)
+                            : (isSel && !isDisabled
+                                ? D2D1::ColorF(0.28f, 0.72f, 1.0f, 0.24f)
+                                : D2D1::ColorF(1.0f, 1.0f, 1.0f, isDisabled ? 0.02f : 0.05f));
+                        brush->SetColor(rowBg);
                         rt->FillRoundedRectangle(D2D1::RoundedRect(sRect, 5.0f, 5.0f), brush);
-                        if (isSel) {
-                            brush->SetColor(D2D1::ColorF(0.45f, 0.82f, 1.0f, 0.90f));
+                        if (isSel && !isDisabled) {
+                            brush->SetColor(D2D1::ColorF(0.45f, 0.82f, 1.0f, 0.85f));
                             rt->DrawRoundedRectangle(D2D1::RoundedRect(sRect, 5.0f, 5.0f), brush, 1.1f);
                         }
-                        std::wstring lbl = (isSel ? L"★ " : L"  ") + FormatProviderHudBadge(sId);
-                        brush->SetColor(isSel ? cfg.colorHudText : D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.75f));
-                        rt->DrawTextW(lbl.c_str(), static_cast<UINT32>(lbl.size()), g_hudBodyFormat,
-                                      D2D1::RectF(sRect.left + 6.0f, sRect.top + 1.0f, sRect.right - 4.0f, sRect.bottom), brush);
-                        nextControls.push_back(InteractiveControl{sRect, (isAstroCol ? L"set_astro_src_" : L"set_meteo_src_") + sId, L"", D2D1::ColorF(0, 0, 0, 0), L""});
-                        cy += lineH + 4.0f;
+
+                        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.45f));
+                        rt->DrawTextW(L"≡", 1, g_hudPillFormat, gripRect, brush);
+
+                        brush->SetColor(missingKey
+                            ? D2D1::ColorF(0.65f, 0.50f, 0.35f, 0.45f)
+                            : (isDisabled ? D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.28f) : D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.92f)));
+                        rt->DrawRoundedRectangle(D2D1::RoundedRect(cbRect, 3.0f, 3.0f), brush, 1.2f);
+                        if (!isDisabled && !missingKey) {
+                            brush->SetColor(D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.28f));
+                            rt->FillRoundedRectangle(D2D1::RoundedRect(cbRect, 3.0f, 3.0f), brush);
+                            brush->SetColor(cfg.colorHudText);
+                            rt->DrawTextW(L"✓", 1, g_hudPillFormat, cbRect, brush);
+                        }
+
+                        float badgeW = 42.0f * dpi;
+                        D2D1_RECT_F badgeR = D2D1::RectF(cx1 - badgeW - 3.0f, cy + 1.0f, cx1 - 3.0f, cy + rowH - 1.0f);
+                        std::wstring badgeTxt;
+                        D2D1_COLOR_F badgeCol = D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.50f);
+                        if (missingKey) {
+                            badgeTxt = L"no key";
+                            badgeCol = D2D1::ColorF(0.95f, 0.65f, 0.30f, 0.78f);
+                        } else if (isDisabled) {
+                            badgeTxt = L"off";
+                        } else {
+                            auto itCnt = snap.providerFieldCounts.find(sId);
+                            if (itCnt != snap.providerFieldCounts.end()) {
+                                wchar_t cb[16] = {};
+                                swprintf_s(cb, L"%d fld", itCnt->second);
+                                badgeTxt = cb;
+                                badgeCol = (itCnt->second > 0)
+                                    ? D2D1::ColorF(0.45f, 0.90f, 0.65f, 0.90f)
+                                    : D2D1::ColorF(0.90f, 0.42f, 0.42f, 0.75f);
+                            }
+                        }
+                        if (!badgeTxt.empty()) {
+                            g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+                            brush->SetColor(badgeCol);
+                            rt->DrawTextW(badgeTxt.c_str(), static_cast<UINT32>(badgeTxt.size()), g_hudPillFormat, badgeR, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                            g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+                        }
+
+                        std::wstring lbl = (isSel ? L"★ " : L"") + FormatProviderHudBadge(sId);
+                        float lblAlpha = (isDisabled || missingKey) ? 0.42f : (isSel ? 1.0f : 0.80f);
+                        brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, lblAlpha));
+                        D2D1_RECT_F nameRect = D2D1::RectF(cbRect.right + 5.0f, cy + 1.0f, badgeR.left - 2.0f, cy + rowH);
+                        rt->DrawTextW(lbl.c_str(), static_cast<UINT32>(lbl.size()), g_hudBodyFormat, nameRect, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+
+                        nextControls.push_back(InteractiveControl{nameRect, (isAstroCol ? L"set_astro_src_" : L"set_meteo_src_") + sId, L"", D2D1::ColorF(0, 0, 0, 0), L""});
+                        nextControls.push_back(InteractiveControl{D2D1::RectF(cbRect.left - 2.0f, cy, cbRect.right + 2.0f, cy + rowH), L"toggle_src_" + sId, L"", D2D1::ColorF(0, 0, 0, 0), L""});
+                        cy += rowH + 3.0f;
                     }
 
-                    cy += 6.0f;
+                    cy += 5.0f;
                     D2D1_RECT_F prevBtn = D2D1::RectF(cx0, cy, cx0 + 24.0f * dpi, cy + lineH);
                     D2D1_RECT_F nextBtn = D2D1::RectF(cx1 - 24.0f * dpi, cy, cx1, cy + lineH);
                     brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
@@ -7756,25 +9463,35 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
 
                     const auto& tRows = isAstroCol ? astroPages[pIdx] : meteoPages[pIdx];
                     float midSplit = cx0 + (cx1 - cx0) * 0.48f;
+                    float dotR = 3.0f * dpi;
                     for (const auto& tr : tRows) {
-                        bool avail = tr.second.second;
+                        bool avail = (tr.origin != MetricOrigin::Unavailable);
                         IDWriteTextFormat* fmt = avail ? g_hudBodyFormat : g_hudItalicFormat;
-                        float op = avail ? 1.0f : 0.50f;
+                        float op = avail ? 1.0f : 0.48f;
+
+                        DrawOriginMarker(rt, brush, tr.origin, cx0 + 6.0f, cy + lineH * 0.5f, dotR);
+
                         brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, op * 0.82f));
                         fmt->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-                        rt->DrawTextW(tr.first.c_str(), static_cast<UINT32>(tr.first.size()), fmt,
-                                      D2D1::RectF(cx0 + 4.0f, cy, midSplit - 2.0f, cy + lineH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                        rt->DrawTextW(tr.name.c_str(), static_cast<UINT32>(tr.name.size()), fmt,
+                                      D2D1::RectF(cx0 + 13.0f * dpi, cy, midSplit - 2.0f, cy + lineH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 
                         brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, op));
                         fmt->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
-                        rt->DrawTextW(tr.second.first.c_str(), static_cast<UINT32>(tr.second.first.size()), fmt,
+                        rt->DrawTextW(tr.val.c_str(), static_cast<UINT32>(tr.val.size()), fmt,
                                       D2D1::RectF(midSplit, cy, cx1 - 4.0f, cy + lineH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
                         fmt->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
                         cy += lineH + 1.5f;
                     }
                     if (cy > maxColEndY) maxColEndY = cy;
                 }
-                curY = maxColEndY + 12.0f;
+
+                D2D1_RECT_F legRect = D2D1::RectF(innerLeft, maxColEndY + 4.0f, innerRight, maxColEndY + 4.0f + lineH);
+                brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.04f));
+                rt->FillRoundedRectangle(D2D1::RoundedRect(legRect, 5.0f, 5.0f), brush);
+                DrawOriginLegendBar(rt, brush, cfg, legRect);
+
+                curY = legRect.bottom + 10.0f;
             }
 
             auto triBadge = [](TriStateMode tm) -> std::pair<std::wstring, D2D1_COLOR_F> {
@@ -7787,20 +9504,38 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 if (t == QualityTier::Medium) return {L"MEDIUM", D2D1::ColorF(0.35f, 0.68f, 1.0f, 0.9f)};
                 return {L"HIGH", D2D1::ColorF(0.25f, 0.85f, 0.55f, 0.9f)};
             };
+            auto addCollapsibleHeader = [&](const std::wstring& lbl, const std::wstring& actId, bool isOpen) {
+                D2D1_RECT_F rBox = D2D1::RectF(innerLeft, curY, innerRight, curY + lineH + 6.0f);
+                brush->SetColor(isOpen ? D2D1::ColorF(0.28f, 0.68f, 1.0f, 0.20f) : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.07f));
+                rt->FillRoundedRectangle(D2D1::RoundedRect(rBox, 6.0f, 6.0f), brush);
+                brush->SetColor(isOpen ? D2D1::ColorF(0.45f, 0.82f, 1.0f, 0.65f) : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.14f));
+                rt->DrawRoundedRectangle(D2D1::RoundedRect(rBox, 6.0f, 6.0f), brush, 1.0f);
+                std::wstring hdr = std::wstring(isOpen ? L"▾  " : L"▸  ") + lbl;
+                brush->SetColor(cfg.colorHudText);
+                rt->DrawTextW(hdr.c_str(), static_cast<UINT32>(hdr.size()), g_hudTitleFormat,
+                              D2D1::RectF(rBox.left + 10.0f, rBox.top + 3.0f, rBox.right - 36.0f, rBox.bottom - 2.0f), brush);
+                g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+                brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.65f));
+                const wchar_t* hint = isOpen ? L"−" : L"+";
+                rt->DrawTextW(hint, 1, g_hudPillFormat, D2D1::RectF(rBox.right - 30.0f, rBox.top + 2.0f, rBox.right - 10.0f, rBox.bottom - 2.0f), brush);
+                g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+                nextControls.push_back(InteractiveControl{rBox, actId, L"", D2D1::ColorF(0, 0, 0, 0), L""});
+                curY += (rBox.bottom - rBox.top) + 6.0f;
+            };
             auto addSetRow = [&](const std::wstring& lbl, const std::wstring& actId, const std::wstring& bTxt, D2D1_COLOR_F tint) {
                 D2D1_RECT_F rBox = D2D1::RectF(innerLeft, curY, innerRight, curY + lineH + 5.0f);
-                brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.05f));
+                brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.04f));
                 rt->FillRoundedRectangle(D2D1::RoundedRect(rBox, 6.0f, 6.0f), brush);
                 brush->SetColor(cfg.colorHudText);
                 rt->DrawTextW(lbl.c_str(), static_cast<UINT32>(lbl.size()), g_hudBodyFormat,
-                              D2D1::RectF(rBox.left + 8.0f, rBox.top + 2.0f, rBox.right - 108.0f * dpi, rBox.bottom - 2.0f), brush);
+                              D2D1::RectF(rBox.left + 10.0f, rBox.top + 2.0f, rBox.right - 108.0f * dpi, rBox.bottom - 2.0f), brush);
                 InteractiveControl ic{D2D1::RectF(rBox.right - 100.0f * dpi, rBox.top + 2.0f, rBox.right - 6.0f, rBox.bottom - 2.0f), actId, bTxt, tint, L""};
                 DrawRoundedPillButton(rt, brush, cfg, ic);
                 nextControls.push_back(ic);
                 curY += (rBox.bottom - rBox.top) + 6.0f;
             };
 
-            addSetRow(L"Sky", L"sec_sky", m.expSec == ExpandedSection::Sky ? L"HIDE" : L"OPEN", D2D1::ColorF(0.58f, 0.63f, 0.70f, 0.90f));
+            addCollapsibleHeader(L"Sky", L"sec_sky", m.expSec == ExpandedSection::Sky);
             if (m.expSec == ExpandedSection::Sky) {
                 auto cB = triBadge(cfg.cloudsMode);
                 addSetRow(L"  Clouds", L"cycle_clouds", cB.first, cB.second);
@@ -7813,7 +9548,7 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 addSetRow(L"  Over clouds", L"toggle_celestial_front", cfg.celestialInFrontOfClouds ? L"FRONT" : L"DIM", D2D1::ColorF(0.65f, 0.78f, 0.95f, 0.9f));
             }
 
-            addSetRow(L"Precipitation", L"sec_precip", m.expSec == ExpandedSection::Precipitation ? L"HIDE" : L"OPEN", D2D1::ColorF(0.58f, 0.63f, 0.70f, 0.90f));
+            addCollapsibleHeader(L"Precipitation", L"sec_precip", m.expSec == ExpandedSection::Precipitation);
             if (m.expSec == ExpandedSection::Precipitation) {
                 std::wstring pTxt = ToLower(PrecipKindToLabel(PrecipModeToKind(cfg.precipitationMode)));
                 if (cfg.precipitationMode == PrecipMode::Auto) pTxt = L"AUTO";
@@ -7827,25 +9562,86 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 addSetRow(L"  Window hit", L"toggle_window_bounce", cfg.windowBounceEnabled ? L"ON" : L"OFF", D2D1::ColorF(0.25f, 0.85f, 0.48f, 0.9f));
             }
 
-            addSetRow(L"Atmospheric effects", L"sec_effects", m.expSec == ExpandedSection::Effects ? L"HIDE" : L"OPEN", D2D1::ColorF(0.58f, 0.63f, 0.70f, 0.90f));
+            addCollapsibleHeader(L"Atmospheric effects (Meteo | Astro)", L"sec_effects", m.expSec == ExpandedSection::Effects);
             if (m.expSec == ExpandedSection::Effects) {
-                auto addFxS = [&](const wchar_t* n, TriStateMode tm, const wchar_t* a) {
-                    auto b = triBadge(tm);
-                    addSetRow(n, a, b.first, b.second);
+                float colGap = 8.0f;
+                float colW = (innerW - colGap) * 0.5f;
+                float c0L = innerLeft;
+                float c1L = innerLeft + colW + colGap;
+
+                brush->SetColor(D2D1::ColorF(0.45f, 0.80f, 1.0f, 0.92f));
+                rt->DrawTextW(L"METEO EFFECTS", 13, g_hudPillFormat, D2D1::RectF(c0L, curY, c0L + colW, curY + lineH), brush);
+                brush->SetColor(D2D1::ColorF(0.75f, 0.64f, 1.0f, 0.92f));
+                rt->DrawTextW(L"ASTRO EFFECTS", 13, g_hudPillFormat, D2D1::RectF(c1L, curY, c1L + colW, curY + lineH), brush);
+                curY += lineH + 4.0f;
+
+                struct FxColItem {
+                    const wchar_t* name;
+                    bool isForecastTag;
+                    TriStateMode mode;
+                    const wchar_t* actId;
                 };
-                addFxS(L"  Dust", cfg.effectDust, L"cycle_fx_dust");
-                addFxS(L"  Fog", cfg.effectFog, L"cycle_fx_fog");
-                addFxS(L"  Smog", cfg.effectSmog, L"cycle_fx_smog");
-                addFxS(L"  Thunderstorm", cfg.effectThunderstorm, L"cycle_fx_storm");
-                addFxS(L"  Aurora", cfg.effectAurora, L"cycle_fx_aurora");
-                addFxS(L"  Mirage", cfg.effectMirage, L"cycle_fx_mirage");
-                addFxS(L"  Frost / Heat", cfg.effectThermal, L"cycle_fx_thermal");
-                addFxS(L"  Night stars", cfg.effectNightStars, L"cycle_fx_stars");
-                addFxS(L"  Air quality", cfg.effectAirQuality, L"cycle_fx_aq");
-                addFxS(L"  Pollen", cfg.effectPollen, L"cycle_fx_pollen");
+                FxColItem meteoFx[9] = {
+                    {L"Fog",         true,  cfg.effectFogForecast,  L"cycle_fx_fog_forecast"},
+                    {L"Storm",       true,  cfg.effectThunderstorm, L"cycle_fx_storm"},
+                    {L"Air quality", true,  cfg.effectAirQuality,   L"cycle_fx_aq"},
+                    {L"Pollen",      true,  cfg.effectPollen,       L"cycle_fx_pollen"},
+                    {L"Fog",         false, cfg.effectFogAlgo,      L"cycle_fx_fog_algo"},
+                    {L"Dust",        false, cfg.effectDust,         L"cycle_fx_dust"},
+                    {L"Smog",        false, cfg.effectSmog,         L"cycle_fx_smog"},
+                    {L"Mirage",      false, cfg.effectMirage,       L"cycle_fx_mirage"},
+                    {L"Frost/Heat",  false, cfg.effectThermal,      L"cycle_fx_thermal"}
+                };
+                FxColItem astroFx[2] = {
+                    {L"Night stars", false, cfg.effectNightStars, L"cycle_fx_stars"},
+                    {L"Aurora",      false, cfg.effectAurora,     L"cycle_fx_aurora"}
+                };
+
+                auto drawFxCell = [&](float xL, float yTop, const FxColItem& it) {
+                    float rowH = lineH + 4.0f;
+                    D2D1_RECT_F rBox = D2D1::RectF(xL, yTop, xL + colW, yTop + rowH);
+                    brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.04f));
+                    rt->FillRoundedRectangle(D2D1::RoundedRect(rBox, 5.0f, 5.0f), brush);
+
+                    float btnW = 46.0f * dpi;
+                    float tagW = 54.0f * dpi;
+                    D2D1_RECT_F btnR = D2D1::RectF(rBox.right - btnW - 4.0f, yTop + 2.0f, rBox.right - 4.0f, yTop + rowH - 2.0f);
+                    D2D1_RECT_F tagR = D2D1::RectF(btnR.left - tagW - 4.0f, yTop + 3.0f, btnR.left - 4.0f, yTop + rowH - 3.0f);
+
+                    brush->SetColor(cfg.colorHudText);
+                    rt->DrawTextW(it.name, static_cast<UINT32>(wcslen(it.name)), g_hudBodyFormat,
+                                  D2D1::RectF(rBox.left + 6.0f, yTop + 2.0f, tagR.left - 2.0f, yTop + rowH - 2.0f),
+                                  brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+
+                    D2D1_COLOR_F tagCol = it.isForecastTag
+                        ? D2D1::ColorF(0.24f, 0.85f, 0.48f, 0.90f)
+                        : D2D1::ColorF(0.76f, 0.54f, 1.0f, 0.90f);
+                    const wchar_t* tagTxt = it.isForecastTag ? L"forecast" : L"algorithm";
+                    brush->SetColor(D2D1::ColorF(tagCol.r, tagCol.g, tagCol.b, 0.16f));
+                    rt->FillRoundedRectangle(D2D1::RoundedRect(tagR, 4.0f, 4.0f), brush);
+                    brush->SetColor(tagCol);
+                    rt->DrawTextW(tagTxt, static_cast<UINT32>(wcslen(tagTxt)), g_hudPillFormat, tagR, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+
+                    auto b = triBadge(it.mode);
+                    InteractiveControl ic{btnR, it.actId, b.first, b.second, L""};
+                    DrawRoundedPillButton(rt, brush, cfg, ic);
+                    nextControls.push_back(ic);
+                };
+
+                float y0 = curY;
+                float y1 = curY;
+                for (int i = 0; i < 9; ++i) {
+                    drawFxCell(c0L, y0, meteoFx[i]);
+                    y0 += lineH + 8.0f;
+                }
+                for (int i = 0; i < 2; ++i) {
+                    drawFxCell(c1L, y1, astroFx[i]);
+                    y1 += lineH + 8.0f;
+                }
+                curY = std::max(y0, y1) + 2.0f;
             }
 
-            addSetRow(L"Performance", L"sec_perf", m.expSec == ExpandedSection::Performance ? L"HIDE" : L"OPEN", D2D1::ColorF(0.58f, 0.63f, 0.70f, 0.90f));
+            addCollapsibleHeader(L"Performance", L"sec_perf", m.expSec == ExpandedSection::Performance);
             if (m.expSec == ExpandedSection::Performance) {
                 const wchar_t* perfStr = (cfg.performanceMode == PerformanceMode::High) ? L"HIGH" : ((cfg.performanceMode == PerformanceMode::Medium) ? L"MEDIUM" : ((cfg.performanceMode == PerformanceMode::Custom) ? L"CUSTOM" : L"LOW"));
                 addSetRow(L"  Mode", L"cycle_perf", perfStr, D2D1::ColorF(0.30f, 0.85f, 0.65f, 0.9f));
@@ -7865,6 +9661,9 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
             D2D1_RECT_F sBox = D2D1::RectF(innerLeft, curY, innerRight, curY + srcH);
             nextControls.push_back(InteractiveControl{sBox, L"toggle_sources_view", L"", D2D1::ColorF(0, 0, 0, 0), L""});
             DrawFullSourcesOverlay(rt, brush, cfg, snap, sBox, lineH);
+        } else if (m.activeCat == HudCategory::Actio) {
+            DrawHudActioTab(rt, brush, cfg, snap, m, hour, moonPhase01, timeSec,
+                            innerLeft, innerRight, innerW, curY, lineH, nextControls);
         } else if (m.activeCat == HudCategory::Astro) {
             DrawAstroRiseSetBar(rt, brush, cfg, snap, hour, D2D1::RectF(innerLeft, curY, innerRight, curY + m.subBarH), lineH);
             curY += m.subBarH + 10.0f;
@@ -7925,7 +9724,9 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
 
                 double dayLenH = effSunset - effSunrise;
                 if (dayLenH < 0.0) dayLenH += 24.0;
-                std::wstring dayDurStr = FormatDurationHhMm(dayLenH);
+                std::wstring dayDurStr = (snap.hasSunTimes || cfg.useAlgorithmicEstimates)
+                    ? ((snap.hasSunTimes ? L"" : L"~") + FormatDurationHhMm(dayLenH))
+                    : L"--";
                 DrawOutlinedTextCentered(rt, brush, g_hudPillFormat, L"Daylight",
                                          D2D1::RectF(domeCx - domeR, horizonY - domeR * 0.74f, domeCx + domeR, horizonY - domeR * 0.74f + lineH),
                                          D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.85f));
@@ -7933,8 +9734,8 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                                          D2D1::RectF(domeCx - domeR + 4.0f, horizonY - domeR * 0.50f, domeCx + domeR - 4.0f, horizonY - 4.0f),
                                          cfg.colorHudText);
 
-                std::wstring srStr = FormatHourHhMm(effSunrise);
-                std::wstring ssStr = FormatHourHhMm(effSunset);
+                std::wstring srStr = (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasSunTimes ? L"" : L"~") + FormatHourHhMm(effSunrise)) : L"--:--";
+                std::wstring ssStr = (snap.hasSunTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasSunTimes ? L"" : L"~") + FormatHourHhMm(effSunset)) : L"--:--";
                 g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
                 brush->SetColor(cfg.colorHudText);
                 rt->DrawTextW(srStr.c_str(), static_cast<UINT32>(srStr.size()), g_hudBodyFormat, D2D1::RectF(domeCx - domeR, horizonY + 3.0f, domeCx - 4.0f, horizonY + 3.0f + lineH), brush);
@@ -7952,10 +9753,10 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
 
                 float sideW = (domeCx - domeR - 18.0f) - (cSolar.left + 12.0f);
                 if (sideW > 60.0f) {
-                    std::wstring amGold = FormatHourHhMm(effSunrise) + L"-" + FormatHourHhMm(effSunrise + 0.75);
-                    std::wstring amBlue = FormatHourHhMm(effSunrise - 0.45) + L"-" + FormatHourHhMm(effSunrise);
-                    std::wstring pmGold = FormatHourHhMm(effSunset - 0.75) + L"-" + FormatHourHhMm(effSunset);
-                    std::wstring pmBlue = FormatHourHhMm(effSunset) + L"-" + FormatHourHhMm(effSunset + 0.45);
+                    std::wstring amGold = cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSunrise) + L"-" + FormatHourHhMm(effSunrise + 0.75)) : L"--";
+                    std::wstring amBlue = cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSunrise - 0.45) + L"-" + FormatHourHhMm(effSunrise)) : L"--";
+                    std::wstring pmGold = snap.hasGoldenHour ? snap.goldenHourText : (cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSunset - 0.75) + L"-" + FormatHourHhMm(effSunset)) : L"--");
+                    std::wstring pmBlue = cfg.useAlgorithmicEstimates ? (L"~" + FormatHourHhMm(effSunset) + L"-" + FormatHourHhMm(effSunset + 0.45)) : L"--";
                     float topBlockY = cSolar.top + 18.0f;
                     float botBlockY = cSolar.top + m.astroH * 0.56f;
 
@@ -8007,8 +9808,8 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 brush->SetColor(D2D1::ColorF(0.62f, 0.74f, 1.0f, 0.35f));
                 rt->DrawLine(D2D1::Point2F(domeCx - domeR - 14.0f, horizonY), D2D1::Point2F(domeCx + domeR + 14.0f, horizonY), brush, 1.4f);
 
-                std::wstring mrStr = FormatHourHhMm(effMoonrise);
-                std::wstring msStr = FormatHourHhMm(effMoonset);
+                std::wstring mrStr = (snap.hasMoonTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasMoonTimes ? L"" : L"~") + FormatHourHhMm(effMoonrise)) : L"--:--";
+                std::wstring msStr = (snap.hasMoonTimes || cfg.useAlgorithmicEstimates) ? ((snap.hasMoonTimes ? L"" : L"~") + FormatHourHhMm(effMoonset)) : L"--:--";
                 g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
                 brush->SetColor(cfg.colorHudText);
                 rt->DrawTextW(mrStr.c_str(), static_cast<UINT32>(mrStr.size()), g_hudBodyFormat, D2D1::RectF(domeCx - domeR, cLunar.top + 3.0f, domeCx - 4.0f, cLunar.top + 3.0f + lineH), brush);
@@ -8051,9 +9852,10 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     }
                 }
 
-                std::wstring phaseName = MoonPhaseToName(moonPhase01);
+                std::wstring phaseName = cfg.useAlgorithmicEstimates ? MoonPhaseToName(moonPhase01) : L"--";
                 double illumPct = 50.0 * (1.0 - std::cos(moonPhase01 * 2.0 * kPi));
-                swprintf_s(buf, L"Illumination %.0f%%", illumPct);
+                if (cfg.useAlgorithmicEstimates) swprintf_s(buf, L"Illum ~%.0f%%", illumPct);
+                else swprintf_s(buf, L"Illum --");
                 DrawOutlinedTextCentered(rt, brush, g_hudMediumFormat, phaseName,
                                          D2D1::RectF(domeCx - domeR + 4.0f, horizonY + 4.0f, domeCx + domeR - 4.0f, horizonY + domeR * 0.54f),
                                          cfg.colorHudText);
@@ -8074,13 +9876,15 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
                     brush->SetColor(D2D1::ColorF(0.65f, 0.78f, 1.0f, 0.90f));
                     rt->DrawTextW(L"Altitude", 8, g_hudPillFormat, D2D1::RectF(cLunar.left + 12.0f, topBlockY, cLunar.left + 12.0f + sideW, topBlockY + lineH), brush);
-                    swprintf_s(buf, L"%.0f°", altDeg);
+                    if (cfg.useAlgorithmicEstimates) swprintf_s(buf, L"~%.0f°", altDeg);
+                    else swprintf_s(buf, L"--");
                     brush->SetColor(cfg.colorHudText);
                     rt->DrawTextW(buf, static_cast<UINT32>(wcslen(buf)), g_hudBodyFormat, D2D1::RectF(cLunar.left + 12.0f, topBlockY + lineH, cLunar.left + 12.0f + sideW, topBlockY + lineH * 2.0f), brush);
 
                     brush->SetColor(D2D1::ColorF(0.65f, 0.78f, 1.0f, 0.90f));
                     rt->DrawTextW(L"Azimuth", 7, g_hudPillFormat, D2D1::RectF(cLunar.left + 12.0f, midBlockY, cLunar.left + 12.0f + sideW, midBlockY + lineH), brush);
-                    swprintf_s(buf, L"%.0f° %s", azDeg, WindDegToCompass16(azDeg));
+                    if (cfg.useAlgorithmicEstimates) swprintf_s(buf, L"~%.0f° %s", azDeg, WindDegToCompass16(azDeg));
+                    else swprintf_s(buf, L"--");
                     brush->SetColor(cfg.colorHudText);
                     rt->DrawTextW(buf, static_cast<UINT32>(wcslen(buf)), g_hudBodyFormat, D2D1::RectF(cLunar.left + 12.0f, midBlockY + lineH, cLunar.left + 12.0f + sideW, midBlockY + lineH * 2.0f), brush);
 
@@ -8095,13 +9899,15 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
                     brush->SetColor(D2D1::ColorF(0.65f, 0.78f, 1.0f, 0.90f));
                     rt->DrawTextW(L"New Moon", 8, g_hudPillFormat, D2D1::RectF(cLunar.right - 28.0f - sideW, topBlockY, cLunar.right - 28.0f, topBlockY + lineH), brush);
+                    std::wstring nNew = cfg.useAlgorithmicEstimates ? (L"~" + nextNewDate) : L"--";
                     brush->SetColor(cfg.colorHudText);
-                    rt->DrawTextW(nextNewDate.c_str(), static_cast<UINT32>(nextNewDate.size()), g_hudBodyFormat, D2D1::RectF(cLunar.right - 28.0f - sideW, topBlockY + lineH, cLunar.right - 28.0f, topBlockY + lineH * 2.0f), brush);
+                    rt->DrawTextW(nNew.c_str(), static_cast<UINT32>(nNew.size()), g_hudBodyFormat, D2D1::RectF(cLunar.right - 28.0f - sideW, topBlockY + lineH, cLunar.right - 28.0f, topBlockY + lineH * 2.0f), brush);
 
                     brush->SetColor(D2D1::ColorF(0.65f, 0.78f, 1.0f, 0.90f));
                     rt->DrawTextW(L"Full Moon", 9, g_hudPillFormat, D2D1::RectF(cLunar.right - 28.0f - sideW, midBlockY, cLunar.right - 28.0f, midBlockY + lineH), brush);
+                    std::wstring nFull = cfg.useAlgorithmicEstimates ? (L"~" + nextFullDate) : L"--";
                     brush->SetColor(cfg.colorHudText);
-                    rt->DrawTextW(nextFullDate.c_str(), static_cast<UINT32>(nextFullDate.size()), g_hudBodyFormat, D2D1::RectF(cLunar.right - 28.0f - sideW, midBlockY + lineH, cLunar.right - 28.0f, midBlockY + lineH * 2.0f), brush);
+                    rt->DrawTextW(nFull.c_str(), static_cast<UINT32>(nFull.size()), g_hudBodyFormat, D2D1::RectF(cLunar.right - 28.0f - sideW, midBlockY + lineH, cLunar.right - 28.0f, midBlockY + lineH * 2.0f), brush);
 
                     g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
                     g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -8117,25 +9923,34 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                 brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.10f));
                 rt->DrawRoundedRectangle(D2D1::RoundedRect(cUvEmi, 10.0f, 10.0f), brush, 1.0f);
 
-                float colW3 = (innerW - 24.0f) / 3.0f;
-                D2D1_RECT_F colUv = D2D1::RectF(cUvEmi.left + 8.0f, cUvEmi.top + 10.0f, cUvEmi.left + 8.0f + colW3, cUvEmi.bottom - 10.0f);
-                D2D1_RECT_F colEmi = D2D1::RectF(colUv.right + 4.0f, cUvEmi.top + 10.0f, colUv.right + 4.0f + colW3, cUvEmi.bottom - 10.0f);
-                D2D1_RECT_F colSched = D2D1::RectF(colEmi.right + 4.0f, cUvEmi.top + 10.0f, cUvEmi.right - 26.0f, cUvEmi.bottom - 10.0f);
+                float availW4 = innerW - 32.0f;
+                float wUv = availW4 * 0.21f;
+                float wEmi = availW4 * 0.21f;
+                float wUp = availW4 * 0.31f;
+                float xCol = cUvEmi.left + 8.0f;
+
+                D2D1_RECT_F colUv = D2D1::RectF(xCol, cUvEmi.top + 10.0f, xCol + wUv, cUvEmi.bottom - 10.0f);
+                xCol += wUv + 4.0f;
+                D2D1_RECT_F colEmi = D2D1::RectF(xCol, cUvEmi.top + 10.0f, xCol + wEmi, cUvEmi.bottom - 10.0f);
+                xCol += wEmi + 4.0f;
+                D2D1_RECT_F colSched = D2D1::RectF(xCol, cUvEmi.top + 10.0f, xCol + wUp, cUvEmi.bottom - 10.0f);
+                xCol += wUp + 4.0f;
+                D2D1_RECT_F colConst = D2D1::RectF(xCol, cUvEmi.top + 10.0f, cUvEmi.right - 24.0f, cUvEmi.bottom - 10.0f);
 
                 wchar_t uvValB[24] = {}, kpValB[24] = {};
                 swprintf_s(uvValB, L"%.1f", snap.uvIndex);
-                swprintf_s(kpValB, L"%.1f", snap.flareKpEst);
+                swprintf_s(kpValB, L"~%.1f", snap.flareKpEst);
                 DrawFourRowMetricColumn(rt, brush, cfg, colUv, L"UV Index",
                                         (snap.valid && snap.mUv.available) ? uvValB : L"--",
                                         (snap.uvIndex >= 6.0) ? L"High" : L"Index",
                                         1, snap.uvIndex, timeSec, lineH);
                 DrawFourRowMetricColumn(rt, brush, cfg, colEmi, L"EMI / Solar",
-                                        snap.valid ? kpValB : L"--",
+                                        snap.hasSpaceWeather ? kpValB : L"--",
                                         snap.hasSpaceWeather ? snap.spaceWeatherText : L"Kp index",
                                         6, snap.flareKpEst, timeSec, lineH);
 
-                float sy = colSched.top + 4.0f;
                 float evRowH = std::max(14.5f, lineH * 0.85f);
+                float sy = colSched.top + 4.0f;
                 brush->SetColor(D2D1::ColorF(0.75f, 0.68f, 1.0f, 0.92f));
                 g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
                 rt->DrawTextW(L"UPCOMING", 8, g_hudPillFormat, D2D1::RectF(colSched.left, sy, colSched.right, sy + evRowH), brush);
@@ -8147,6 +9962,26 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     rt->DrawTextW(astroEvents[eIdx].c_str(), static_cast<UINT32>(astroEvents[eIdx].size()), g_hudPillFormat,
                                   D2D1::RectF(colSched.left, sy, colSched.right, sy + evRowH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
                     sy += evRowH + 1.0f;
+                }
+
+                float cy4 = colConst.top + 4.0f;
+                brush->SetColor(D2D1::ColorF(0.55f, 0.84f, 1.0f, 0.92f));
+                rt->DrawTextW(L"SKY NOW ~", 9, g_hudPillFormat, D2D1::RectF(colConst.left, cy4, colConst.right, cy4 + evRowH), brush);
+                cy4 += evRowH + 2.0f;
+                brush->SetColor(cfg.colorHudText);
+                if (cfg.useAlgorithmicEstimates && cfg.hasValidCoords) {
+                    auto consts = BuildVisibleConstellations(cfg.latitude, cfg.longitude, 5);
+                    for (size_t cIdx = 0; cIdx < consts.size(); ++cIdx) {
+                        if (cy4 + evRowH > colConst.bottom) break;
+                        wchar_t cb[48] = {};
+                        swprintf_s(cb, L"%s %.0f°", consts[cIdx].name.c_str(), consts[cIdx].altDeg);
+                        rt->DrawTextW(cb, static_cast<UINT32>(wcslen(cb)), g_hudPillFormat,
+                                      D2D1::RectF(colConst.left, cy4, colConst.right, cy4 + evRowH), brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                        cy4 += evRowH + 1.0f;
+                    }
+                } else {
+                    brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.50f));
+                    rt->DrawTextW(L"--", 2, g_hudPillFormat, D2D1::RectF(colConst.left, cy4, colConst.right, cy4 + evRowH), brush);
                 }
                 g_hudPillFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
                 DrawInfoIconButton(rt, brush, cfg, cUvEmi, nextControls);
@@ -8218,7 +10053,9 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     it.windSpeedKmh = dp.windSpeedKmh;
                     it.windDirDeg = dp.windDirDeg;
                     it.pressureHpa = dp.pressureHpa;
+                    it.pressureIsEst = dp.pressureIsEst;
                     it.aqiValue = dp.aqiValue;
+                    it.aqiIsEst = dp.aqiIsEst;
                     it.weatherCode = dp.weatherCode;
                     it.isCurrent = (i == 0);
                     dSlots.push_back(it);
@@ -8255,7 +10092,7 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
 
                     rt->PushAxisAlignedClip(D2D1::RectF(cHero.left + 1.0f, cHero.top + 1.0f, cHero.right - 1.0f, cHero.bottom - 1.0f),
                                            D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-                    DrawMiniMonitorPreview(surf, cfg, fx, cloudPct01, moonPhase01, sunOn, moonOn, cHero, timeSec);
+                    DrawMiniMonitorPreview(surf, cfg, fx, cloudPct01, moonPhase01, sunOn, moonOn, windCloudVx, cHero, timeSec);
 
                     std::wstring heroTemp = (snap.valid && snap.mTemp.available) ? FormatTempValue(snap.tempC, cfg.tempUnit, true) : L"--°";
                     float bigH = m.baseF * 3.15f;
@@ -8286,13 +10123,54 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                                   D2D1::RectF(cHero.left + 10.0f, cHero.bottom - lineH - 6.0f, cHero.right - 10.0f, cHero.bottom - 4.0f),
                                   brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
                     g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
+                    std::vector<std::wstring> activeTags;
+                    if (sunOn) activeTags.push_back(L"Sun");
+                    if (moonOn) activeTags.push_back(L"Moon");
+                    if (cloudPct01 > 0.01f) activeTags.push_back(L"Clouds");
+                    if (activePrecipKind != PrecipKind::None) activeTags.push_back(PrecipKindToLabel(activePrecipKind));
+                    if (fx.thunderstorm) activeTags.push_back(L"Storm");
+                    if (fx.anyFog()) activeTags.push_back(L"Fog");
+                    if (fx.smog) activeTags.push_back(L"Smog");
+                    if (fx.dust) activeTags.push_back(L"Dust");
+                    if (fx.aurora) activeTags.push_back(L"Aurora");
+                    if (fx.mirage) activeTags.push_back(L"Mirage");
+                    if (fx.frost) activeTags.push_back(L"Frost");
+                    if (fx.heat) activeTags.push_back(L"Heat");
+                    if (fx.nightStars) activeTags.push_back(L"Stars");
+                    if (fx.airQuality) activeTags.push_back(L"AQI");
+                    if (fx.pollen) activeTags.push_back(L"Pollen");
+
+                    if (!activeTags.empty()) {
+                        float tagH = std::max(14.0f * dpi, lineH * 0.78f);
+                        float tagGap = 3.0f;
+                        float tagY = cHero.top + 28.0f * dpi;
+                        float maxTagW = 76.0f * dpi;
+                        float tagR = cHero.right - 8.0f;
+                        int maxTags = std::min<int>(static_cast<int>(activeTags.size()), 5);
+                        for (int ti = 0; ti < maxTags; ++ti) {
+                            if (tagY + tagH > cHero.bottom - 6.0f) break;
+                            std::wstring tLbl = (ti == 4 && activeTags.size() > 5)
+                                ? (L"+" + std::to_wstring(activeTags.size() - 4) + L" more")
+                                : activeTags[ti];
+                            D2D1_RECT_F tr = D2D1::RectF(tagR - maxTagW, tagY, tagR, tagY + tagH);
+                            brush->SetColor(D2D1::ColorF(0.10f, 0.16f, 0.28f, 0.68f));
+                            rt->FillRoundedRectangle(D2D1::RoundedRect(tr, 4.0f, 4.0f), brush);
+                            brush->SetColor(D2D1::ColorF(0.55f, 0.80f, 1.0f, 0.36f));
+                            rt->DrawRoundedRectangle(D2D1::RoundedRect(tr, 4.0f, 4.0f), brush, 0.9f);
+                            brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.90f));
+                            rt->DrawTextW(tLbl.c_str(), static_cast<UINT32>(tLbl.size()), g_hudPillFormat, tr, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                            tagY += tagH + tagGap;
+                        }
+                    }
+
                     rt->PopAxisAlignedClip();
                     DrawInfoIconButton(rt, brush, cfg, cHero, nextControls);
 
                     curY += m.heroH + 10.0f;
 
                     float symLeftW = std::clamp(150.0f * m.fontScale, 146.0f * dpi, 186.0f * dpi);
-                    float gaugeZoneW = std::clamp(128.0f * m.fontScale, 122.0f * dpi, 156.0f * dpi);
+                    float gaugeZoneW = std::clamp(132.0f * m.fontScale, 126.0f * dpi, 160.0f * dpi);
                     D2D1_RECT_F cWindPrecip = D2D1::RectF(innerLeft, curY, innerRight, curY + m.row2H);
                     nextControls.push_back(InteractiveControl{cWindPrecip, L"toggle_now_detail_wind", L"", D2D1::ColorF(0, 0, 0, 0), L""});
 
@@ -8317,20 +10195,36 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     DrawWindCompassWidget(rt, brush, cfg, compCx, compCy, compR, snap.windDirDeg, wMain, wSub);
 
                     float botRowY = cWindPrecip.bottom - footerH;
-                    DrawDynamicWindForceIcon(rt, brush, cWindPrecip.left + 10.0f, botRowY + 2.0f, 24.0f * dpi, lineH - 2.0f, snap.windSpeedKmh, timeSec);
                     std::wstring gustTxt = (snap.valid && snap.mGusts.available)
                         ? (L"Gusts " + FormatWindValue(snap.windGustsKmh, cfg.windUnit))
                         : L"Gusts --";
-                    g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+                    float iconW = 20.0f * dpi;
+                    float iconGap = 5.0f * dpi;
+                    float textW = std::min(symLeftW - iconW - iconGap - 8.0f, static_cast<float>(gustTxt.size()) * m.baseF * 0.56f);
+                    if (g_dwriteFactory) {
+                        IDWriteTextLayout* gLay = nullptr;
+                        if (SUCCEEDED(g_dwriteFactory->CreateTextLayout(gustTxt.c_str(), static_cast<UINT32>(gustTxt.size()),
+                                                                        g_hudBodyFormat, 300.0f, footerH, &gLay)) && gLay) {
+                            DWRITE_TEXT_METRICS tm = {};
+                            if (SUCCEEDED(gLay->GetMetrics(&tm))) {
+                                textW = std::min(symLeftW - iconW - iconGap - 8.0f, tm.width + 2.0f);
+                            }
+                            gLay->Release();
+                        }
+                    }
+                    float totalGustW = iconW + iconGap + textW;
+                    float gustStartX = compCx - totalGustW * 0.5f;
+                    DrawDynamicWindForceIcon(rt, brush, gustStartX, botRowY + 2.0f, iconW, lineH - 2.0f, snap.windSpeedKmh, timeSec);
+                    g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
                     brush->SetColor(cfg.colorHudText);
                     rt->DrawTextW(gustTxt.c_str(), static_cast<UINT32>(gustTxt.size()), g_hudBodyFormat,
-                                  D2D1::RectF(cWindPrecip.left + 36.0f * dpi, botRowY, compZoneRight - 4.0f, cWindPrecip.bottom - 4.0f),
+                                  D2D1::RectF(gustStartX + iconW + iconGap, botRowY, gustStartX + totalGustW + 4.0f, cWindPrecip.bottom - 4.0f),
                                   brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
-                    g_hudBodyFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
+                    float statusPillH = std::max(24.0f * dpi, m.baseF * 1.95f);
                     float gaugeCenterX = cWindPrecip.right - gaugeZoneW * 0.5f - 6.0f;
-                    float gaugeR = std::min(gaugeZoneW * 0.40f, (m.row2H - lineH * 2.2f) * 0.50f);
-                    float gaugeCy = cWindPrecip.top + 14.0f + gaugeR;
+                    float gaugeR = std::min(gaugeZoneW * 0.39f, (m.row2H - statusPillH - lineH - 18.0f) * 0.50f);
+                    float gaugeCy = cWindPrecip.top + 12.0f + gaugeR;
 
                     float colsL = compZoneRight + 4.0f;
                     float colsR = gaugeCenterX - gaugeR - 8.0f;
@@ -8370,14 +10264,13 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                                   D2D1::RectF(gaugeCenterX - gaugeR * 0.85f, gaugeCy + medH * 0.26f, gaugeCenterX + gaugeR * 0.85f, gaugeCy + gaugeR * 0.88f), brush);
 
                     const wchar_t* pStatus = !snap.valid ? L"--" : (pNorm ? L"Normal" : ((pHpa < 995.0) ? L"Low" : L"High"));
-                    brush->SetColor(cfg.colorHudText);
-                    rt->DrawTextW(pStatus, static_cast<UINT32>(wcslen(pStatus)), g_hudPillFormat,
-                                  D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.5f, gaugeCy + gaugeR * 0.82f, gaugeCenterX + gaugeZoneW * 0.5f, gaugeCy + gaugeR * 0.82f + lineH), brush);
+                    D2D1_RECT_F pStatPill = D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.48f, cWindPrecip.bottom - lineH - statusPillH - 6.0f,
+                                                        gaugeCenterX + gaugeZoneW * 0.48f, cWindPrecip.bottom - lineH - 6.0f);
+                    DrawAutoFitStatusPill(rt, brush, pStatPill, pStatus, pDotCol, m.baseF * 2.0f);
 
-                    D2D1_RECT_F normPill = D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.48f, cWindPrecip.bottom - lineH - 4.0f, gaugeCenterX + gaugeZoneW * 0.48f, cWindPrecip.bottom - 4.0f);
-                    brush->SetColor(D2D1::ColorF(0.24f, 0.80f, 0.46f, 0.22f));
-                    rt->FillRoundedRectangle(D2D1::RoundedRect(normPill, 6.0f, 6.0f), brush);
-                    brush->SetColor(D2D1::ColorF(0.45f, 0.92f, 0.62f, 0.95f));
+                    D2D1_RECT_F normPill = D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.48f, cWindPrecip.bottom - lineH - 3.0f,
+                                                       gaugeCenterX + gaugeZoneW * 0.48f, cWindPrecip.bottom - 3.0f);
+                    brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.68f));
                     rt->DrawTextW(pNormRange.c_str(), static_cast<UINT32>(pNormRange.size()), g_hudPillFormat, normPill, brush);
                     rt->PopAxisAlignedClip();
                     DrawInfoIconButton(rt, brush, cfg, cWindPrecip, nextControls);
@@ -8406,8 +10299,8 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                                   brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 
                     gaugeCenterX = cAir.right - gaugeZoneW * 0.5f - 6.0f;
-                    gaugeR = std::min(gaugeZoneW * 0.40f, (m.row3H - lineH * 2.2f) * 0.50f);
-                    gaugeCy = cAir.top + 14.0f + gaugeR;
+                    gaugeR = std::min(gaugeZoneW * 0.39f, (m.row3H - statusPillH - lineH - 18.0f) * 0.50f);
+                    gaugeCy = cAir.top + 12.0f + gaugeR;
 
                     double aqiVal = snap.valid ? snap.aqiValue : 25.0;
                     float aqi01 = std::clamp(static_cast<float>(aqiVal / 200.0), 0.0f, 1.0f);
@@ -8428,14 +10321,13 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                                   D2D1::RectF(gaugeCenterX - gaugeR * 0.85f, gaugeCy + medH * 0.26f, gaugeCenterX + gaugeR * 0.85f, gaugeCy + gaugeR * 0.88f), brush);
 
                     const wchar_t* aqiStatus = !snap.valid ? L"--" : ((aqiVal <= 50.0) ? L"Good" : ((aqiVal <= 100.0) ? L"Moderate" : ((aqiVal <= 150.0) ? L"Unhealthy" : L"Hazardous")));
-                    brush->SetColor(cfg.colorHudText);
-                    rt->DrawTextW(aqiStatus, static_cast<UINT32>(wcslen(aqiStatus)), g_hudPillFormat,
-                                  D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.5f, gaugeCy + gaugeR * 0.82f, gaugeCenterX + gaugeZoneW * 0.5f, gaugeCy + gaugeR * 0.82f + lineH), brush);
+                    D2D1_RECT_F aStatPill = D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.48f, cAir.bottom - lineH - statusPillH - 6.0f,
+                                                        gaugeCenterX + gaugeZoneW * 0.48f, cAir.bottom - lineH - 6.0f);
+                    DrawAutoFitStatusPill(rt, brush, aStatPill, aqiStatus, aqiDotCol, m.baseF * 2.0f);
 
-                    D2D1_RECT_F aqiNormPill = D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.48f, cAir.bottom - lineH - 4.0f, gaugeCenterX + gaugeZoneW * 0.48f, cAir.bottom - 4.0f);
-                    brush->SetColor(D2D1::ColorF(0.24f, 0.80f, 0.46f, 0.22f));
-                    rt->FillRoundedRectangle(D2D1::RoundedRect(aqiNormPill, 6.0f, 6.0f), brush);
-                    brush->SetColor(D2D1::ColorF(0.45f, 0.92f, 0.62f, 0.95f));
+                    D2D1_RECT_F aqiNormPill = D2D1::RectF(gaugeCenterX - gaugeZoneW * 0.48f, cAir.bottom - lineH - 3.0f,
+                                                          gaugeCenterX + gaugeZoneW * 0.48f, cAir.bottom - 3.0f);
+                    brush->SetColor(D2D1::ColorF(cfg.colorHudText.r, cfg.colorHudText.g, cfg.colorHudText.b, 0.68f));
                     rt->DrawTextW(L"0-50 AQI", 8, g_hudPillFormat, aqiNormPill, brush);
 
                     colsL = eyeZoneRight + 4.0f;
@@ -8443,8 +10335,8 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     colW3 = (colsR - colsL) / 3.0f;
 
                     bool fogHigh = (snap.valid && snap.mTemp.available && snap.mDewPoint.available && (snap.tempC - snap.dewPointC <= 2.0));
-                    std::wstring fogVal = (snap.valid && snap.mTemp.available && snap.mDewPoint.available)
-                        ? (fogHigh ? L"High" : ((snap.tempC - snap.dewPointC <= 5.0) ? L"Med" : L"Low"))
+                    std::wstring fogVal = (snap.valid && snap.mTemp.available && snap.mDewPoint.available && cfg.useAlgorithmicEstimates)
+                        ? (fogHigh ? L"~High" : ((snap.tempC - snap.dewPointC <= 5.0) ? L"~Med" : L"~Low"))
                         : L"--";
                     std::wstring dewV = L"--", dewU = L"°C", polV = L"--", polU = L"idx";
                     if (snap.valid && snap.mDewPoint.available) FormatTempSplit(snap.dewPointC, cfg.tempUnit, dewV, dewU);
@@ -8453,7 +10345,7 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
                     DrawFourRowMetricColumn(rt, brush, cfg, D2D1::RectF(colsL, cAir.top + 10.0f, colsL + colW3, cAir.bottom - 10.0f),
                                             L"Fog", fogVal, L"risk", 4, fogHigh ? 1.0 : 0.0, timeSec, lineH);
                     DrawFourRowMetricColumn(rt, brush, cfg, D2D1::RectF(colsL + colW3, cAir.top + 10.0f, colsL + colW3 * 2.0f, cAir.bottom - 10.0f),
-                                            L"Dew point", dewV, dewU, 5, snap.dewPointC, 0.0, lineH);
+                                            L"Dew point", dewV, dewU, 5, snap.dewPointC, timeSec, lineH);
                     DrawFourRowMetricColumn(rt, brush, cfg, D2D1::RectF(colsL + colW3 * 2.0f, cAir.top + 10.0f, colsR, cAir.bottom - 10.0f),
                                             L"Pollen", polV, polU, 7, snap.pollenMaxValue, timeSec, lineH);
                     DrawInfoIconButton(rt, brush, cfg, cAir, nextControls);
@@ -8476,6 +10368,7 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
     {
         std::lock_guard<std::mutex> lock(g_hudUiMutex);
         g_hudControls = std::move(nextControls);
+        g_providerRows = std::move(nextProviderRows);
     }
 
     brush->SetOpacity(1.0f);
@@ -8497,13 +10390,15 @@ void DrawForecastHudWidget(CachedSurface& surf, const Settings& cfg, const Forec
 
 void RenderOverlayFrame(const Settings& cfg, const ForecastSnapshot& snap, const GeneralEffectsState& fx,
                         float cloudPct01, float uvIndex, double moonPhase01,
-                        bool sunOn, bool moonOn, double hour, int bottomLimitY, float precipVx, double timeSec,
+                        bool sunOn, bool moonOn, double hour, float precipVx, double timeSec,
                         bool hasCursor, float curRelX, float curRelY, bool& outCursorNearSky) {
     outCursorNearSky = false;
-    if (!g_overlayHwnd || !EnsureSurface(g_surface, g_canvasWidth, g_canvasHeight, cfg.colorSnow, cfg.hasCustomSnowColor)) {
+    D2D1_COLOR_F cloudBase = cfg.hasCustomCloudsColor
+        ? cfg.colorClouds
+        : D2D1::ColorF(0.93f - cloudPct01 * 0.25f, 0.95f - cloudPct01 * 0.25f, 0.98f - cloudPct01 * 0.20f, 0.36f);
+    if (!g_overlayHwnd || !EnsureSurface(g_surface, g_canvasWidth, g_canvasHeight, cfg.colorSnow, cfg.hasCustomSnowColor, cloudBase)) {
         return;
     }
-    float bottomRelY = static_cast<float>(bottomLimitY - g_canvasTop);
     RECT bindRect = {0, 0, g_canvasWidth, g_canvasHeight};
     g_surface.rt->BindDC(g_surface.memDC, &bindRect);
     g_surface.rt->BeginDraw();
@@ -8520,7 +10415,7 @@ void RenderOverlayFrame(const Settings& cfg, const ForecastSnapshot& snap, const
     DrawSkyAmbientTintLayer(g_surface.rt, cfg, snap, hour);
 
     if (fx.nightStars) {
-        DrawNightStarsLayer(g_surface.rt, g_surface.sharedBrush, tierEffects, k, timeSec);
+        DrawNightStarsLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, timeSec);
     }
 
     float cloudDimFactor = cfg.celestialInFrontOfClouds ? 1.0f : (1.0f - cloudPct01 * 0.65f);
@@ -8528,30 +10423,45 @@ void RenderOverlayFrame(const Settings& cfg, const ForecastSnapshot& snap, const
         DrawSunLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierCelestial, sunOn, hour, snap, uvIndex, cloudDimFactor, timeSec, hasCursor, curRelX, curRelY, outCursorNearSky);
         DrawMoonLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierCelestial, moonOn, hour, snap, moonPhase01, cloudDimFactor, hasCursor, curRelX, curRelY, outCursorNearSky);
     }
-    DrawTopStaticCloudsLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierClouds, cloudPct01, timeSec, hasCursor, curRelX, curRelY, outCursorNearSky);
-    DrawDriftingCloudsLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierClouds, cloudPct01, precipVx, timeSec, hasCursor, curRelX, curRelY, outCursorNearSky);
+    DrawTopStaticCloudsLayer(g_surface, cfg, tierClouds, cloudPct01, timeSec, hasCursor, curRelX, curRelY, outCursorNearSky);
+    DrawDriftingCloudsLayer(g_surface, cfg, tierClouds, cloudPct01, precipVx, timeSec, hasCursor, curRelX, curRelY, outCursorNearSky);
     if (cfg.celestialInFrontOfClouds) {
         DrawSunLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierCelestial, sunOn, hour, snap, uvIndex, cloudDimFactor, timeSec, hasCursor, curRelX, curRelY, outCursorNearSky);
         DrawMoonLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierCelestial, moonOn, hour, snap, moonPhase01, cloudDimFactor, hasCursor, curRelX, curRelY, outCursorNearSky);
     }
 
     if (fx.dust) DrawDustLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, precipVx, timeSec);
-    if (fx.fog) DrawFogLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, timeSec);
+    if (fx.anyFog()) DrawFogLayer(g_surface, cfg, tierEffects, k, timeSec);
     if (fx.smog) DrawSmogLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, timeSec);
     if (fx.airQuality) DrawAirQualityLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, snap, k, timeSec);
-    if (fx.frost || fx.heat) DrawThermalLayer(g_surface.rt, g_surface.sharedBrush, tierEffects, fx.frost, fx.heat, k, timeSec);
+    if (fx.frost || fx.heat) DrawThermalLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, fx.frost, fx.heat, k, timeSec);
     if (fx.aurora) DrawSmoothAurora(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, timeSec);
     if (fx.mirage) DrawSmoothMirage(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, timeSec);
-    if (fx.thunderstorm && g_lightning.timer > 0.0f) {
+    if (fx.thunderstorm && g_lightning.timer > 0.0f && !g_monitorRects.empty()) {
         D2D1_COLOR_F tc = cfg.hasCustomThunderstormColor ? cfg.colorThunderstorm : D2D1::ColorF(0.86f, 0.93f, 1.0f, 0.95f);
         float tAlpha = std::clamp(g_lightning.timer * 4.2f * std::max(0.25f, k), 0.0f, 1.0f);
-        float topBound = g_monitorRects.empty() ? 0.0f : (g_monitorRects.front().top + g_monitorRects.front().innerTopRel);
+        const auto& mon0 = g_monitorRects.front();
         g_surface.sharedBrush->SetColor(D2D1::ColorF(tc.r, tc.g, tc.b, tAlpha));
-        DrawBranchedLightning(g_surface.rt, g_surface.sharedBrush, tierEffects, g_lightning, topBound, bottomRelY, tAlpha);
+        DrawBranchedLightning(g_surface.rt, g_surface.sharedBrush, tierEffects, g_lightning,
+                              mon0.top + mon0.innerTopRel, mon0.top + mon0.bottomLimitRelY, tAlpha);
     }
-    for (const auto& p : g_falling) {
-        DrawItemShape(g_surface, cfg, tierPrecip, p, bottomRelY);
+
+    size_t precipMonCount = GetActiveMonitorCount(cfg.monitorsPrecip);
+    for (size_t mIdx = 0; mIdx < precipMonCount; ++mIdx) {
+        const auto& mon = g_monitorRects[mIdx];
+        float botY = mon.top + mon.bottomLimitRelY;
+        g_surface.rt->PushAxisAlignedClip(
+            D2D1::RectF(mon.left + mon.innerLeftRel, mon.top + mon.innerTopRel,
+                        mon.left + mon.innerRightRel, botY),
+            D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+        for (const auto& p : g_falling) {
+            if (p.monIndex == static_cast<int>(mIdx)) {
+                DrawItemShape(g_surface, cfg, tierPrecip, p, botY);
+            }
+        }
+        g_surface.rt->PopAxisAlignedClip();
     }
+
     if (fx.pollen) DrawPollenLayer(g_surface.rt, g_surface.sharedBrush, cfg, tierEffects, k, timeSec);
 
     if (FAILED(g_surface.rt->EndDraw())) {
@@ -8562,8 +10472,8 @@ void RenderOverlayFrame(const Settings& cfg, const ForecastSnapshot& snap, const
 }
 
 void RenderHudFrame(const Settings& cfg, const ForecastSnapshot& snap, const GeneralEffectsState& fx,
-                    float cloudPct01, double moonPhase01, bool sunOn, bool moonOn,
-                    double hour, int bottomLimitY, double timeSec) {
+                    PrecipKind activePrecipKind, float cloudPct01, double moonPhase01, bool sunOn, bool moonOn,
+                    double hour, float windCloudVx, int bottomLimitY, double timeSec) {
     if (!g_hudHwnd) return;
     HudLayoutMetrics m = ComputeHudLayout(cfg, snap, bottomLimitY);
     if (!m.showButton) return;
@@ -8578,7 +10488,7 @@ void RenderHudFrame(const Settings& cfg, const ForecastSnapshot& snap, const Gen
         PositionHudWindow(g_hudHwnd, m.winLeft, m.winTop, m.winW, m.winH, true);
     }
 
-    if (!EnsureSurface(g_hudSurface, m.winW, m.winH, cfg.colorSnow, cfg.hasCustomSnowColor)) {
+    if (!EnsureSurface(g_hudSurface, m.winW, m.winH, cfg.colorSnow, cfg.hasCustomSnowColor, cfg.colorClouds)) {
         return;
     }
 
@@ -8591,7 +10501,7 @@ void RenderHudFrame(const Settings& cfg, const ForecastSnapshot& snap, const Gen
     g_hudSurface.rt->Clear(D2D1::ColorF(0, 0, 0, 0));
     g_hudSurface.rt->SetTransform(D2D1::Matrix3x2F::Translation(-offX, -offY));
 
-    DrawForecastHudWidget(g_hudSurface, cfg, snap, fx, cloudPct01, moonPhase01, sunOn, moonOn, hour, m, timeSec);
+    DrawForecastHudWidget(g_hudSurface, cfg, snap, fx, activePrecipKind, cloudPct01, moonPhase01, sunOn, moonOn, hour, windCloudVx, m, timeSec);
 
     if (FAILED(g_hudSurface.rt->EndDraw())) {
         CleanupSurface(g_hudSurface);
@@ -8600,15 +10510,24 @@ void RenderHudFrame(const Settings& cfg, const ForecastSnapshot& snap, const Gen
     PresentSurfaceAt(g_hudHwnd, g_hudSurface, m.winLeft, m.winTop, m.winW, m.winH);
 }
 
-float ComputeHorizontalSpeedPxPerSec(FallDirMode dirMode, PrecipKind kind, double mpsSpeed, int forecastSign, double forecastWindKmh) {
+float ComputeHorizontalSpeedPxPerSec(FallDirMode dirMode, PrecipKind kind, double mpsSpeed,
+                                     float precipVy, int forecastSign, double forecastWindKmh) {
     float basePx = static_cast<float>(mpsSpeed) * 26.0f;
     if (kind == PrecipKind::Blizzard) basePx *= 1.85f;
     else if (kind == PrecipKind::Drizzle) basePx *= 1.25f;
+
     if (dirMode == FallDirMode::Down) return 0.0f;
     if (dirMode == FallDirMode::DownLeft) return -basePx;
     if (dirMode == FallDirMode::DownRight) return basePx;
-    if (forecastSign == 0 || forecastWindKmh <= 0.2) return 0.0f;
-    return static_cast<float>(forecastSign) * basePx * std::clamp(static_cast<float>(forecastWindKmh) / 18.0f, 0.30f, 2.8f);
+
+    if (forecastSign == 0 || forecastWindKmh < 3.0) return 0.0f;
+    float windMs = static_cast<float>(forecastWindKmh / 3.6);
+    float windScale = (kind == PrecipKind::Blizzard)
+        ? 36.0f
+        : ((kind == PrecipKind::Snow || kind == PrecipKind::Drizzle) ? 28.0f : 22.0f);
+    float rawVx = static_cast<float>(forecastSign) * windMs * windScale;
+    float maxTiltVx = std::max(40.0f, precipVy * 1.15f);
+    return std::clamp(rawVx, -maxTiltVx, maxTiltVx);
 }
 
 float ComputeEffectiveFallSpeedMps(const Settings& cfg, const ForecastSnapshot& snap, PrecipKind kind) {
@@ -8625,19 +10544,31 @@ float ComputeEffectiveFallSpeedMps(const Settings& cfg, const ForecastSnapshot& 
     return static_cast<float>(std::clamp(5.5 + rainFactor * 4.2, 4.0, 16.0));
 }
 
-void WaitWithMessagePump(DWORD ms) {
-    DWORD startTick = GetTickCount();
+void WaitWithMessagePumpUntil(std::chrono::steady_clock::time_point deadline) {
     while (g_running.load()) {
-        DWORD elapsed = GetTickCount() - startTick;
-        if (elapsed >= ms) break;
-        if (MsgWaitForMultipleObjects(0, nullptr, FALSE, ms - elapsed, QS_ALLINPUT) == WAIT_OBJECT_0) {
+        auto now = std::chrono::steady_clock::now();
+        if (now >= deadline) break;
+
+        auto remUs = std::chrono::duration_cast<std::chrono::microseconds>(deadline - now).count();
+        DWORD waitMs = (remUs > 2000) ? static_cast<DWORD>((remUs - 1000) / 1000) : 0;
+
+        if (waitMs > 0) {
+            if (MsgWaitForMultipleObjects(0, nullptr, FALSE, waitMs, QS_ALLINPUT) == WAIT_OBJECT_0) {
+                MSG msg;
+                while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                    TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+            }
+        } else {
             MSG msg;
             while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
             }
-        } else {
-            break;
+            if (std::chrono::steady_clock::now() < deadline) {
+                std::this_thread::yield();
+            }
         }
     }
 }
@@ -8678,8 +10609,11 @@ void RenderWorkerLoop() {
     HudWidgetMode prevWidgetMode = HudWidgetMode::FullScreenButton;
     std::wstring prevAttachMode;
     bool prevCursorNearSky = false;
+    g_geometryDirty.store(true);
 
     while (g_running.load()) {
+        auto frameStart = std::chrono::steady_clock::now();
+
         MSG msg;
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
@@ -8693,7 +10627,9 @@ void RenderWorkerLoop() {
             cfg = g_settings;
             snap = g_forecast;
         }
-        UpdateCanvasGeometry(cfg);
+        if (g_geometryDirty.exchange(false) || g_monitorRects.empty()) {
+            UpdateCanvasGeometry(cfg);
+        }
 
         bool geometryChanged = (g_canvasLeft != prevLeft || g_canvasTop != prevTop ||
                                 g_canvasWidth != prevW || g_canvasHeight != prevH ||
@@ -8716,7 +10652,7 @@ void RenderWorkerLoop() {
         if (occluded) {
             if (g_overlayHwnd && IsWindowVisible(g_overlayHwnd)) ShowWindow(g_overlayHwnd, SW_HIDE);
             if (g_hudHwnd && IsWindowVisible(g_hudHwnd)) ShowWindow(g_hudHwnd, SW_HIDE);
-            WaitWithMessagePump(300);
+            WaitWithMessagePumpUntil(frameStart + std::chrono::milliseconds(300));
             lastTime = std::chrono::steady_clock::now();
             continue;
         }
@@ -8732,6 +10668,8 @@ void RenderWorkerLoop() {
             } else if (geometryChanged || !IsWindowVisible(g_overlayHwnd)) {
                 ShowWindow(g_overlayHwnd, SW_SHOWNA);
                 PositionDesktopOverlay(g_overlayHwnd, cfg.layerAttachMode, true);
+            } else {
+                EnsureOverlayZOrder(g_overlayHwnd, cfg.layerAttachMode);
             }
         } else if (g_overlayHwnd) {
             DestroyWindow(g_overlayHwnd);
@@ -8787,8 +10725,9 @@ void RenderWorkerLoop() {
             return (m == TriStateMode::On) ? true : ((m == TriStateMode::Off) ? false : autoVal);
         };
         GeneralEffectsState activeFx;
+        activeFx.fogForecast = resolveFx(cfg.effectFogForecast, snap.effects.fogForecast);
+        activeFx.fogAlgo = !activeFx.fogForecast && resolveFx(cfg.effectFogAlgo, snap.effects.fogAlgo);
         activeFx.dust = resolveFx(cfg.effectDust, snap.effects.dust);
-        activeFx.fog = resolveFx(cfg.effectFog, snap.effects.fog);
         activeFx.smog = resolveFx(cfg.effectSmog, snap.effects.smog);
         activeFx.thunderstorm = resolveFx(cfg.effectThunderstorm, snap.effects.thunderstorm);
         activeFx.aurora = resolveFx(cfg.effectAurora, snap.effects.aurora);
@@ -8850,8 +10789,8 @@ void RenderWorkerLoop() {
         }
 
         float effSpeedMps = ComputeEffectiveFallSpeedMps(cfg, snap, precipKind);
-        float precipVx = ComputeHorizontalSpeedPxPerSec(cfg.precipFallDirection, precipKind, effSpeedMps, snap.windDirSign, snap.windSpeedKmh);
         float precipVy = effSpeedMps * 42.0f;
+        float precipVx = ComputeHorizontalSpeedPxPerSec(cfg.precipFallDirection, precipKind, effSpeedMps, precipVy, snap.windDirSign, snap.windSpeedKmh);
         float windCloudVx = (snap.windDirSign != 0 && snap.windSpeedKmh > 0.2)
             ? static_cast<float>(snap.windDirSign) * static_cast<float>(snap.windSpeedKmh) * 1.4f
             : precipVx;
@@ -8861,14 +10800,19 @@ void RenderWorkerLoop() {
         else if (precipKind == PrecipKind::Downpour) kindDensityMul = 1.65f;
         else if (precipKind == PrecipKind::Blizzard) kindDensityMul = 1.50f;
 
-        size_t targetP = activePrecip
-            ? static_cast<size_t>((g_canvasWidth / 1000.0) * cfg.precipIntensity * 1.4 * kindDensityMul * GetTierScale(tierPrecip))
+        size_t precipMonCount = GetActiveMonitorCount(cfg.monitorsPrecip);
+        float totalPrecipSpanW = 0.0f;
+        for (size_t mIdx = 0; mIdx < precipMonCount; ++mIdx) {
+            totalPrecipSpanW += g_monitorRects[mIdx].width;
+        }
+        size_t targetP = (fullScreenActive && activePrecip && precipMonCount > 0)
+            ? static_cast<size_t>((totalPrecipSpanW / 1000.0f) * cfg.precipIntensity * 1.4f * kindDensityMul * GetTierScale(tierPrecip))
             : 0;
         size_t prevCount = g_falling.size();
         if (g_falling.size() != targetP) g_falling.resize(targetP);
         for (size_t i = 0; i < targetP; ++i) {
-            if (i >= prevCount || g_falling[i].kind != precipKind) {
-                SpawnFallingItem(g_falling[i], rng, precipKind, precipVx, precipVy, true, tierPrecip);
+            if (i >= prevCount || g_falling[i].kind != precipKind || g_falling[i].monIndex >= static_cast<int>(precipMonCount)) {
+                SpawnFallingItem(g_falling[i], rng, precipKind, precipVx, precipVy, true, tierPrecip, cfg.monitorsPrecip);
             }
         }
 
@@ -8877,7 +10821,7 @@ void RenderWorkerLoop() {
             if (p.hitAnimTimer > 0.0f) {
                 p.hitAnimTimer -= dt;
                 if (p.hitAnimTimer <= 0.0f) {
-                    SpawnFallingItem(p, rng, p.kind, precipVx, precipVy, false, tierPrecip);
+                    SpawnFallingItem(p, rng, p.kind, precipVx, precipVy, false, tierPrecip, cfg.monitorsPrecip);
                 }
                 continue;
             }
@@ -8923,12 +10867,62 @@ void RenderWorkerLoop() {
                 }
             }
 
-            const MonitorCanvasRect& mon = g_monitorRects.front();
+            const MonitorCanvasRect& mon = g_monitorRects[std::clamp(p.monIndex, 0, static_cast<int>(g_monitorRects.size()) - 1)];
             float minX = mon.left + mon.innerLeftRel - 48.0f;
             float maxX = mon.left + mon.innerRightRel + 48.0f;
-            float maxY = mon.top + mon.bottomLimitRelY + 6.0f;
-            if (p.hitAnimTimer <= 0.0f && (p.y > maxY || p.x < minX || p.x > maxX)) {
-                SpawnFallingItem(p, rng, p.kind, precipVx, precipVy, false, tierPrecip);
+            float botY = mon.top + mon.bottomLimitRelY;
+            if (p.hitAnimTimer <= 0.0f) {
+                if (p.y >= botY) {
+                    if (tierPrecip != QualityTier::Low && p.kind != PrecipKind::Drizzle) {
+                        p.y = botY;
+                        p.hitAnimTimer = 0.22f;
+                    } else {
+                        SpawnFallingItem(p, rng, p.kind, precipVx, precipVy, false, tierPrecip, cfg.monitorsPrecip);
+                    }
+                } else if (p.x < minX || p.x > maxX) {
+                    SpawnFallingItem(p, rng, p.kind, precipVx, precipVy, false, tierPrecip, cfg.monitorsPrecip);
+                }
+            }
+        }
+
+        bool previewActive = hudActive && g_hudExpanded.load() && activePrecip;
+        size_t targetPreview = previewActive
+            ? static_cast<size_t>(std::clamp(static_cast<int>(std::llround(cfg.precipIntensity * 0.65 * kindDensityMul)), 4, 80))
+            : 0;
+        float pvVyNorm = std::clamp(precipVy / 320.0f, 0.22f, 2.2f);
+        float pvVxNorm = std::clamp(precipVx / 620.0f, -1.2f, 1.2f);
+        size_t prevPvCount = g_previewFalling.size();
+        if (g_previewFalling.size() != targetPreview) g_previewFalling.resize(targetPreview);
+        for (size_t i = 0; i < targetPreview; ++i) {
+            if (i >= prevPvCount || g_previewFalling[i].kind != precipKind) {
+                SpawnPreviewItem(g_previewFalling[i], rng, precipKind, pvVxNorm, pvVyNorm, true);
+            }
+        }
+        for (size_t i = 0; i < g_previewFalling.size(); ++i) {
+            FallingItem& pp = g_previewFalling[i];
+            if (pp.hitAnimTimer > 0.0f) {
+                pp.hitAnimTimer -= dt;
+                if (pp.hitAnimTimer <= 0.0f) {
+                    SpawnPreviewItem(pp, rng, pp.kind, pvVxNorm, pvVyNorm, false);
+                }
+                continue;
+            }
+            pp.vx = pvVxNorm;
+            pp.vy = (pp.kind == PrecipKind::Sleet && !pp.isFlakeSub) ? (pvVyNorm * 1.25f) : pvVyNorm;
+            pp.swayPhase += dt * 3.0f;
+            pp.angle += pp.spin * dt * 20.0f;
+            float swayNorm = pp.isFlakeSub ? (std::sin(pp.swayPhase) * 0.03f) : 0.0f;
+            pp.x += (pp.vx + swayNorm) * dt;
+            pp.y += pp.vy * dt;
+            if (pp.y >= 0.985f) {
+                pp.y = 0.985f;
+                if (pp.kind != PrecipKind::Drizzle) {
+                    pp.hitAnimTimer = 0.22f;
+                } else {
+                    SpawnPreviewItem(pp, rng, pp.kind, pvVxNorm, pvVyNorm, false);
+                }
+            } else if (pp.x < -0.10f || pp.x > 1.10f) {
+                SpawnPreviewItem(pp, rng, pp.kind, pvVxNorm, pvVyNorm, false);
             }
         }
 
@@ -8936,12 +10930,12 @@ void RenderWorkerLoop() {
         bool cursorNearSky = false;
         if (fullScreenActive) {
             RenderOverlayFrame(cfg, snap, activeFx, cloudPct01, uvIndex, moonPhase01,
-                               sunActive, moonActive, hour, bottomLimitY, windCloudVx, timeSec,
+                               sunActive, moonActive, hour, windCloudVx, timeSec,
                                hasCursor, curRelX, curRelY, cursorNearSky);
         }
         if (hudActive) {
-            RenderHudFrame(cfg, snap, activeFx, cloudPct01, moonPhase01,
-                           sunActive, moonActive, hour, bottomLimitY, timeSec);
+            RenderHudFrame(cfg, snap, activeFx, precipKind, cloudPct01, moonPhase01,
+                           sunActive, moonActive, hour, windCloudVx, bottomLimitY, timeSec);
         }
 
         bool hoverTransition = (cursorNearSky != prevCursorNearSky);
@@ -8949,22 +10943,29 @@ void RenderWorkerLoop() {
         bool draggingNow = false;
         {
             std::lock_guard<std::mutex> lock(g_hudUiMutex);
-            draggingNow = g_draggingHudBtn;
+            draggingNow = g_draggingHudBtn || g_draggingProvider;
         }
 
         bool needsFastFps = !g_falling.empty() ||
+                            !g_previewFalling.empty() ||
                             (g_lightning.timer > 0.0f) ||
                             (hudActive && (g_hudExpanded.load() || draggingNow)) ||
                             hoverTransition;
-        bool needsMediumFps = fullScreenActive && sunActive && (tierCelestial != QualityTier::Low);
 
-        DWORD waitMs = 300;
+        bool hasSlowAnimatedLayers =
+            (cloudPct01 > 0.01f) ||
+            (sunActive && tierCelestial != QualityTier::Low) ||
+            activeFx.dust || activeFx.anyFog() || activeFx.smog ||
+            activeFx.aurora || activeFx.mirage || activeFx.pollen ||
+            activeFx.airQuality || activeFx.nightStars;
+
+        int frameBudgetUs = 300000;
         if (needsFastFps) {
-            waitMs = static_cast<DWORD>(1000 / cfg.targetFps);
-        } else if (needsMediumFps) {
-            waitMs = 55;
+            frameBudgetUs = 1000000 / std::max(1, cfg.targetFps);
+        } else if (fullScreenActive && hasSlowAnimatedLayers) {
+            frameBudgetUs = 55000;
         }
-        WaitWithMessagePump(waitMs);
+        WaitWithMessagePumpUntil(frameStart + std::chrono::microseconds(frameBudgetUs));
     }
 
     if (g_overlayHwnd) {
@@ -8989,7 +10990,7 @@ void RenderWorkerLoop() {
 } // namespace
 
 BOOL WhTool_ModInit() {
-    LoadSettingsFromWh(true);
+    LoadSettingsFromWh(true, false);
     g_running.store(true);
     g_weatherWakeEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     g_weatherThread.emplace(WeatherWorkerLoop);
@@ -8998,7 +10999,7 @@ BOOL WhTool_ModInit() {
 }
 
 void WhTool_ModSettingsChanged() {
-    LoadSettingsFromWh(false);
+    LoadSettingsFromWh(false, false);
 }
 
 void WhTool_ModUninit() {
@@ -9017,7 +11018,7 @@ void WhTool_ModUninit() {
 ////////////////////////////////////////////////////////////////////////////////
 // Windhawk tool mod implementation for mods which don't need to inject to other
 // processes or hook other functions. Context:
-// https://github.com/ramensoftware/windhawk-mods/pull/1916
+// https://github.com/ramensoftware/windhawk/wiki/Mods-as-tools:-Running-mods-in-a-dedicated-process
 //
 // The mod will load and run in a dedicated windhawk.exe process.
 //
@@ -9043,11 +11044,11 @@ BOOL Wh_ModInit() {
         return FALSE;
     }
 
-    bool isService = false;
+    bool isExcluded = false;
     bool isToolModProcess = false;
     bool isCurrentToolModProcess = false;
     int argc;
-    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLine(), &argc);
     if (!argv) {
         Wh_Log(L"CommandLineToArgvW failed");
         return FALSE;
@@ -9057,7 +11058,7 @@ BOOL Wh_ModInit() {
         if (wcscmp(argv[i], L"-service") == 0 ||
             wcscmp(argv[i], L"-service-start") == 0 ||
             wcscmp(argv[i], L"-service-stop") == 0) {
-            isService = true;
+            isExcluded = true;
             break;
         }
     }
@@ -9074,7 +11075,7 @@ BOOL Wh_ModInit() {
 
     LocalFree(argv);
 
-    if (isService) {
+    if (isExcluded) {
         return FALSE;
     }
 
@@ -9087,7 +11088,7 @@ BOOL Wh_ModInit() {
         }
 
         if (GetLastError() == ERROR_ALREADY_EXISTS) {
-            Wh_Log(L"Tool mod process already running");
+            Wh_Log(L"Tool mod already running (%s)", WH_MOD_ID);
             ExitProcess(1);
         }
 
